@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { FileText, Download, Plus, RefreshCcw } from 'lucide-react';
 import { listFromResponse } from '../lib/geojson';
+import MutationError from '../components/common/MutationError';
 
 const Reports = () => {
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
@@ -189,11 +190,12 @@ const Reports = () => {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button onClick={handleCreate} disabled={createReport.isLoading}>
-                {createReport.isLoading ? 'Generating...' : 'Generate'}
+              <Button onClick={handleCreate} disabled={createReport.isPending}>
+                {createReport.isPending ? 'Generating...' : 'Generate'}
               </Button>
-              <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => { setShowForm(false); createReport.reset(); }}>Cancel</Button>
             </div>
+            <MutationError mutation={createReport} />
           </CardContent>
         </Card>
       )}

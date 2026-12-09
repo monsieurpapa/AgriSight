@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { RefreshCcw, KeyRound, Trash2, RotateCcw, Plus } from 'lucide-react';
+import MutationError from '../components/common/MutationError';
 
 const ApiKeys = () => {
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
@@ -133,13 +134,14 @@ const ApiKeys = () => {
               </label>
             </div>
             <div className="flex gap-2">
-              <Button onClick={handleCreate} disabled={createKey.isLoading}>
-                <KeyRound className="h-4 w-4 mr-2"/>Generate
+              <Button onClick={handleCreate} disabled={!formData.key_name || createKey.isPending}>
+                <KeyRound className="h-4 w-4 mr-2"/>{createKey.isPending ? 'Generating…' : 'Generate'}
               </Button>
-              <Button variant="outline" onClick={() => setShowForm(false)}>
+              <Button variant="outline" onClick={() => { setShowForm(false); createKey.reset(); }}>
                 Cancel
               </Button>
             </div>
+            <MutationError mutation={createKey} />
           </CardContent>
         </Card>
       )}

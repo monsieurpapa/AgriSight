@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Input } from '../components/ui/input';
 import { Users as UsersIcon, Plus, RefreshCcw } from 'lucide-react';
+import MutationError from '../components/common/MutationError';
 
 const Users = () => {
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
@@ -152,9 +153,10 @@ const Users = () => {
               />
             </div>
             <div className="flex gap-2">
-              <Button onClick={handleCreate} disabled={createUser.isLoading}>Create</Button>
-              <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button onClick={handleCreate} disabled={createUser.isPending}>{createUser.isPending ? 'Creating…' : 'Create'}</Button>
+              <Button variant="outline" onClick={() => { setShowForm(false); createUser.reset(); }}>Cancel</Button>
             </div>
+            <MutationError mutation={createUser} />
           </CardContent>
         </Card>
       )}
