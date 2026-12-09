@@ -2,7 +2,7 @@
 URL configuration for AgriSight project.
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from apps.authentication.views import password_reset_confirm_stub
 from django.conf import settings
 from django.conf.urls.static import static
@@ -37,6 +37,16 @@ urlpatterns = [
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
     path('auth/password-reset/<uidb64>/<token>/', password_reset_confirm_stub, name='password_reset_confirm'),
 ]
+
+# Single-origin deployments: Django serves the built React app. WhiteNoise
+# (WHITENOISE_ROOT) handles its files (/assets/*, /sw.js, ...); every other
+# non-backend path gets index.html so client-side routes like /map or
+# /verify-email/<key> work on reload.
+if (settings.SPA_DIST_DIR / 'index.html').exists():
+    from apps.core.views import spa_index
+    urlpatterns += [
+        re_path(r'^(?!api/|admin/|accounts/|static/|media/|ws/|health/|auth/).*$', spa_index, name='spa'),
+    ]
 
 # Serve media files in development
 if settings.DEBUG:
