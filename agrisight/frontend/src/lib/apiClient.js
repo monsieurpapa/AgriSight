@@ -178,7 +178,7 @@ http.interceptors.response.use(
       console.error('❌ API Error:', apiError);
       if (originalRequest._retryMetadata.count > 0) {
         console.info(
-          `Retry attempts: ${originalRequest._retryMetadata.count}/${originalRequest._retryMetadata.maxRetries}`
+          `Retry attempts: ${originalRequest._retryMetadata.count}/${MAX_RETRIES}`
         );
       }
     }
@@ -188,6 +188,29 @@ http.interceptors.response.use(
 );
 
 // Create standardized API error object
+const humanizeField = (field) =>
+  field === 'non_field_errors' || field === '__all__'
+    ? ''
+    : `${field.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}: `;
+
+/**
+ * Turn a DRF validation payload into one readable line, e.g.
+ * { email: ["A user is already registered with this e-mail address."] }
+ *   -> "Email: A user is already registered with this e-mail address."
+ * Returns null when the payload isn't a field-error object.
+ */
+export const formatFieldErrors = (data) => {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const parts = Object.entries(data)
+    .map(([field, value]) => {
+      const messages = Array.isArray(value) ? value : [value];
+      const text = messages.filter((m) => typeof m === 'string').join(' ');
+      return text ? `${humanizeField(field)}${text}` : null;
+    })
+    .filter(Boolean);
+  return parts.length ? parts.join(' ') : null;
+};
+
 const createAPIError = (error, type = 'API_ERROR') => {
   const apiError = {
     type,
@@ -220,6 +243,12 @@ const createAPIError = (error, type = 'API_ERROR') => {
       apiError.message = error.response.data.error;
     } else if (typeof error.response.data === 'string') {
       apiError.message = error.response.data;
+    } else if (formatFieldErrors(error.response.data)) {
+      // DRF validation errors: { field: ["msg"], non_field_errors: [...] }.
+      // These used to surface as "Server error: 400 Bad Request", so forms
+      // couldn't tell users what was wrong (e.g. duplicate e-mail).
+      apiError.message = formatFieldErrors(error.response.data);
+      apiError.fieldErrors = error.response.data;
     } else {
       apiError.message = `Server error: ${error.response.status} ${error.response.statusText}`;
     }

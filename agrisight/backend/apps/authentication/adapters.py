@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils.crypto import get_random_string
 from django.utils.text import slugify
+from urllib.parse import urlencode
 
 User = get_user_model()
 
@@ -27,6 +28,28 @@ def generate_unique_username(email):
     while manager.filter(username__iexact=candidate).exists():
         candidate = f"{base}_{get_random_string(6, 'abcdefghijklmnopqrstuvwxyz0123456789')}"
     return candidate
+
+
+def frontend_url(path):
+    """Absolute URL in the SPA (settings.FRONTEND_URL), e.g. '/verify-email/abc'."""
+    return f"{settings.FRONTEND_URL.rstrip('/')}/{path.lstrip('/')}"
+
+
+def frontend_password_reset_url(request, user, temp_key):
+    """
+    Link for password-reset e-mails. dj-rest-auth's default pointed at the
+    backend route 'password_reset_confirm', a stub that returns an empty 204,
+    so the link in the e-mail led nowhere. The SPA's /reset-password page
+    reads uid and token from the query string.
+    """
+    from allauth.account.utils import user_pk_to_url_str
+    query = urlencode({'uid': user_pk_to_url_str(user), 'token': temp_key})
+    return frontend_url(f'/reset-password?{query}')
+
+
+def user_display(user):
+    """Name used in allauth e-mails ("Hello <name>")."""
+    return user.get_full_name() or user.email
 
 
 def ensure_username(user):
@@ -62,6 +85,14 @@ class CustomAccountAdapter(DefaultAccountAdapter):
             user.save()
         return user
     
+    def get_email_confirmation_url(self, request, emailconfirmation):
+        """
+        Send users to the SPA's /verify-email/<key> page, which confirms via
+        /api/auth/registration/verify-email/. The default pointed at the
+        backend's /accounts/confirm-email/ HTML view instead of the app.
+        """
+        return frontend_url(f'/verify-email/{emailconfirmation.key}')
+
     def send_confirmation_mail(self, request, emailconfirmation, signup):
         """
         Send email confirmation with custom template.

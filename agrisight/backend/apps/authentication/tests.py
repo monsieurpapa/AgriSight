@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils.http import urlsafe_base64_encode
 from django.utils.encoding import force_bytes
 from allauth.account.forms import default_token_generator
@@ -173,3 +173,107 @@ class RegistrationUsernameRegressionTests(TestCase):
             from django.utils import timezone
             User.all_objects.filter(pk=old.pk).update(deleted_at=timezone.now())
         self.assertIn(self._register("amani@example.com").status_code, (200, 201))
+
+
+@override_settings(
+    FRONTEND_URL="https://demo.agrisight.test",
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
+class AccountEmailLinkRegressionTests(TestCase):
+    """
+    Regressions (docs/qa/qa-report-2026-10-26.md P1 #13, #14):
+    - verification e-mails linked to the backend's /accounts/confirm-email/
+      HTML view instead of the app, and were branded "example.com"
+    - password-reset e-mails linked to a backend stub returning an empty 204
+    - dj-rest-auth's legacy settings were ignored, so login minted DRF tokens
+    """
+
+    def setUp(self):
+        from django.core import mail
+        mail.outbox = []
+
+    def test_verification_email_links_to_frontend(self):
+        from django.core import mail
+        resp = APIClient().post("/api/auth/registration/", {
+            "email": "imani@example.org", "password1": "Kivu#Harvest2026", "password2": "Kivu#Harvest2026",
+            "first_name": "Imani", "last_name": "Kahindo", "user_type": "researcher",
+        }, format="json")
+        self.assertIn(resp.status_code, (200, 201), resp.content)
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn("https://demo.agrisight.test/verify-email/", body)
+        self.assertNotIn("/accounts/confirm-email/", body)
+        self.assertIn("Imani Kahindo", body)
+
+        key = body.split("https://demo.agrisight.test/verify-email/")[1].split()[0].strip("/")
+        verify = APIClient().post("/api/auth/registration/verify-email/", {"key": key}, format="json")
+        self.assertEqual(verify.status_code, 200, verify.content)
+        from allauth.account.models import EmailAddress
+        self.assertTrue(EmailAddress.objects.get(email="imani@example.org").verified)
+
+    def test_password_reset_email_links_to_frontend_and_token_works(self):
+        from django.core import mail
+        from allauth.account.models import EmailAddress
+        user = User.objects.create_user(username="resetme", email="resetme@example.org",
+                                        password="Old#Pass2026", user_type="researcher")
+        EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
+
+        resp = APIClient().post("/api/auth/password/reset/", {"email": user.email}, format="json")
+        self.assertEqual(resp.status_code, 200, resp.content)
+        body = mail.outbox[0].body
+        self.assertIn("https://demo.agrisight.test/reset-password?uid=", body)
+
+        from urllib.parse import urlparse, parse_qs
+        link = [w for w in body.split() if "reset-password?" in w][0]
+        qs = parse_qs(urlparse(link).query)
+        confirm = APIClient().post("/api/auth/password/reset/confirm/", {
+            "uid": qs["uid"][0], "token": qs["token"][0],
+            "new_password1": "New#Pass2026x", "new_password2": "New#Pass2026x",
+        }, format="json")
+        self.assertEqual(confirm.status_code, 200, confirm.content)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("New#Pass2026x"))
+
+    def test_login_does_not_issue_drf_token(self):
+        from allauth.account.models import EmailAddress
+        from rest_framework.authtoken.models import Token
+        user = User.objects.create_user(username="sess", email="sess@example.org",
+                                        password="Sess#Pass2026", user_type="researcher")
+        EmailAddress.objects.create(user=user, email=user.email, verified=True, primary=True)
+        client = APIClient()
+        resp = client.post("/api/auth/login/", {"email": user.email, "password": "Sess#Pass2026"}, format="json")
+        self.assertIn(resp.status_code, (200, 204), resp.content)
+        self.assertNotIn("key", resp.data or {})
+        self.assertFalse(Token.objects.filter(user=user).exists())
+        self.assertEqual(client.get("/api/auth/user/").status_code, 200)
+
+    @override_settings(SITE_DOMAIN="demo.agrisight.test", SITE_NAME="AgriSight Demo")
+    def test_site_row_follows_settings(self):
+        from django.contrib.sites.models import Site
+        from apps.authentication.apps import sync_site
+        sync_site(sender=None)
+        site = Site.objects.get(id=1)
+        self.assertEqual((site.domain, site.name), ("demo.agrisight.test", "AgriSight Demo"))
+
+
+@override_settings(DEBUG=False)
+class LoginMessageRegressionTests(TestCase):
+    """
+    Regression: with DEBUG off the login view replaced every error with a
+    generic message, so an unverified user was never told to verify.
+    """
+
+    def test_unverified_user_is_told_to_verify(self):
+        from allauth.account.models import EmailAddress
+        user = User.objects.create_user(username="unv", email="unv@example.org",
+                                        password="Unv#Pass2026", user_type="researcher")
+        EmailAddress.objects.create(user=user, email=user.email, verified=False, primary=True)
+        resp = APIClient().post("/api/auth/login/", {"email": user.email, "password": "Unv#Pass2026"}, format="json")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data["detail"], "E-mail is not verified.")
+        self.assertNotIn("errors", resp.data)
+
+    def test_wrong_password_message(self):
+        resp = APIClient().post("/api/auth/login/", {"email": "nobody@example.org", "password": "x"}, format="json")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data["detail"], "Unable to log in with provided credentials.")

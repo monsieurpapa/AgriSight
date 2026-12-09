@@ -35,6 +35,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Support = lazy(() => import('./pages/Support'));
@@ -177,6 +178,11 @@ function App() {
                           <ForgotPassword />
                         </Suspense>
                       </PublicRoute>
+                    } />
+                    <Route path="/verify-email/:key" element={
+                      <Suspense fallback={<Fallback />}>
+                        <VerifyEmail />
+                      </Suspense>
                     } />
                     <Route path="/reset-password" element={
                       <PublicRoute>
@@ -345,9 +351,8 @@ function App() {
                     <Route path="/error/network" element={<ErrorPage status="NETWORK_ERROR" />} />
 
                     {/* Catch all route */}
-                    <Route path="*" element={
-                      <Navigate to="/landing" replace />
-                    } />
+                    {/* Unknown URLs get a real 404 instead of a silent jump to /landing */}
+                    <Route path="*" element={<ErrorPage status={404} />} />
                   </Routes>
                 </div>
               </Router>

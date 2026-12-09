@@ -8,7 +8,11 @@ import { AUTH_CHECK_RETRY_DELAYS_MS, AUTH_CHECK_TIMEOUT_MS, isTransientAuthError
 const initialState = {
   user: null,
   isAuthenticated: false,
+  // True only while the initial session check runs. Route guards show a
+  // full-page spinner for this, so it must not be reused for form submits.
   isLoading: true,
+  // True while a login/registration request is in flight.
+  isSubmitting: false,
   error: null,
   authConfig: null,
 };
@@ -33,9 +37,12 @@ const authReducer = (state, action) => {
   switch (action.type) {
     case AUTH_ACTIONS.LOGIN_START:
     case AUTH_ACTIONS.REGISTER_START:
+      // Don't touch isLoading: PublicRoute swaps the page for a spinner while
+      // it is true, which unmounted the Register form mid-request and threw
+      // away its "Registration successful" state (users saw the empty form).
       return {
         ...state,
-        isLoading: true,
+        isSubmitting: true,
         error: null,
       };
 
@@ -45,6 +52,7 @@ const authReducer = (state, action) => {
         user: action.payload.user,
         isAuthenticated: true,
         isLoading: false,
+        isSubmitting: false,
         error: null,
       };
 
@@ -55,13 +63,14 @@ const authReducer = (state, action) => {
         user: null,
         isAuthenticated: false,
         isLoading: false,
+        isSubmitting: false,
         error: action.payload,
       };
 
     case AUTH_ACTIONS.REGISTER_SUCCESS:
       return {
         ...state,
-        isLoading: false,
+        isSubmitting: false,
         error: null,
       };
 

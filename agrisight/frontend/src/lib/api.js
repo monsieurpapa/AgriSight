@@ -105,8 +105,15 @@ export const organizationsAPI = {
   getOrganization(id) {
     return get(`/api/v1/organizations/${id}/`);
   },
-  getCurrentOrganization() {
-    return get('/api/v1/organizations/current/');
+  async getCurrentOrganization() {
+    // Users who aren't in an organization get a 404 here; that's a normal
+    // state (e.g. new sign-ups), not an error, so resolve to null.
+    try {
+      return await get('/api/v1/organizations/current/');
+    } catch (error) {
+      if (error?.status === 404) return null;
+      throw error;
+    }
   },
   createOrganization(payload) {
     return post('/api/v1/organizations/', payload);
