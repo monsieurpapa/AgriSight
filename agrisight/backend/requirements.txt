@@ -5,6 +5,9 @@ django-cors-headers==4.3.1
 django-redis==5.4.0
 psycopg2-binary==2.9.7
 celery==5.3.4
+# kombu is celery's transport; unpinned it resolved to 5.7, which requires
+# redis-py>=6.1 and crashed the worker on start with redis==5.0.1 below.
+kombu==5.3.7
 redis==5.0.1
 Pillow==10.1.0
 django-filter==23.3
@@ -64,4 +67,7 @@ django-simple-history==3.4.0
 
 # Conflict-aware report generator (Approach A)
 weasyprint==62.3
+# pydyf is WeasyPrint's PDF writer; 0.11+ changed its API and WeasyPrint 62
+# then fails every PDF with "'super' object has no attribute 'transform'".
+pydyf==0.10.0
 rasterstats==0.19.0
