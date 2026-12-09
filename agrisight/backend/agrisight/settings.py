@@ -230,6 +230,12 @@ if USE_X_FORWARDED_PROTO:
 
 # Django Sites Framework
 SITE_ID = 1
+# Public address of the web app; used in e-mail links (verification, password
+# reset) and copied into the Site row after migrate (apps.authentication).
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
+SITE_DOMAIN = config('SITE_DOMAIN', default=FRONTEND_URL.split('://', 1)[-1].rstrip('/'))
+SITE_NAME = config('SITE_NAME', default='AgriSight')
+ACCOUNT_USER_DISPLAY = 'apps.authentication.adapters.user_display'
 
 # Django Allauth Configuration
 AUTHENTICATION_BACKENDS = [
@@ -265,13 +271,22 @@ PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # 24 hours
 ACCOUNT_ADAPTER = 'apps.authentication.adapters.CustomAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'apps.authentication.adapters.CustomSocialAccountAdapter'
 
-# Custom Serializers for dj-rest-auth
-REST_AUTH_REGISTER_SERIALIZERS = {
-    'REGISTER_SERIALIZER': 'apps.authentication.serializers.CustomRegisterSerializer',
-}
-REST_AUTH_SERIALIZERS = {
-    'USER_DETAILS_SERIALIZER': 'apps.authentication.serializers.CustomUserDetailsSerializer',
+# dj-rest-auth configuration.
+# dj-rest-auth >= 3 reads ONLY this REST_AUTH dict; the old top-level settings
+# (REST_AUTH_SERIALIZERS, REST_AUTH_REGISTER_SERIALIZERS, REST_USE_JWT,
+# REST_AUTH_TOKEN_MODEL, REST_SESSION_LOGIN) were silently ignored, so login
+# also minted and returned a DRF auth token ({"key": ...}) despite the
+# session-only design, and the generic dj-rest-auth views used default
+# serializers.
+REST_AUTH = {
     'LOGIN_SERIALIZER': 'apps.authentication.serializers.CustomLoginSerializer',
+    'USER_DETAILS_SERIALIZER': 'apps.authentication.serializers.CustomUserDetailsSerializer',
+    'REGISTER_SERIALIZER': 'apps.authentication.serializers.CustomRegisterSerializer',
+    'PASSWORD_RESET_SERIALIZER': 'apps.authentication.serializers.CustomPasswordResetSerializer',
+    'TOKEN_MODEL': None,      # session auth only: no DRF tokens are created
+    'USE_JWT': False,
+    'SESSION_LOGIN': True,
+    'OLD_PASSWORD_FIELD_ENABLED': True,
 }
 
 # JWT Configuration
@@ -304,10 +319,6 @@ SIMPLE_JWT = {
     'SLIDING_TOKEN_REFRESH_LIFETIME': timedelta(days=1),
 }
 
-# dj-rest-auth Configuration
-REST_USE_JWT = False  # Disable JWT, use session authentication
-REST_AUTH_TOKEN_MODEL = None  # Disable the default token model
-REST_SESSION_LOGIN = True  # Enable session-based login
 
 # Email Configuration
 # Set EMAIL_HOST to use real SMTP; default console backend for development
@@ -354,7 +365,7 @@ SENTINEL_HUB_OAUTH_URL = config('SENTINEL_HUB_OAUTH_URL', default='https://ident
 ACLED_API_KEY = config('ACLED_API_KEY', default='')
 ACLED_EMAIL = config('ACLED_EMAIL', default='')
 REPORT_ACCESS_TOKEN = config('REPORT_ACCESS_TOKEN', default='dev-token-change-in-prod')
-CONFLICT_REPORT_FRONTEND_URL = config('CONFLICT_REPORT_FRONTEND_URL', default='http://localhost:5173')
+CONFLICT_REPORT_FRONTEND_URL = config('CONFLICT_REPORT_FRONTEND_URL', default=FRONTEND_URL)
 
 # HDX (Humanitarian Data Exchange) — health-alert sitrep data
 HDX_API_TOKEN = config('HDX_API_TOKEN', default='')
@@ -379,6 +390,13 @@ CACHES = {
         }
     }
 }
+
+# Tests get an in-process cache: rate-limit counters (django-ratelimit and
+# RateLimitMiddleware) used to live in the shared Redis and leak between test
+# runs, so re-running the suite within an hour failed with spurious 403/429s.
+import sys as _sys
+if 'test' in _sys.argv[1:2]:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'agrisight-tests'}}
 
 # Logging
 LOGGING = {

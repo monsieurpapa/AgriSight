@@ -53,17 +53,30 @@ class CustomLoginView(BaseLoginView):
         self.request = request
         self.serializer = self.get_serializer(data=self.request.data)
         if not self.serializer.is_valid():
+            # The serializer's non-field messages are written for end users
+            # ("E-mail is not verified.", "User account is disabled.",
+            # "Unable to log in with provided credentials."); return the first
+            # as `detail` so the login form can show it. DEBUG adds all errors.
+            messages = self.serializer.errors.get('non_field_errors') or []
+            payload = {"detail": str(messages[0]) if messages else "Unable to log in with provided credentials."}
             if settings.DEBUG:
-                return Response(
-                    {"detail": "Login failed", "errors": self.serializer.errors},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            return Response(
-                {"detail": "Unable to log in with provided credentials."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+                payload["errors"] = self.serializer.errors
+            return Response(payload, status=status.HTTP_400_BAD_REQUEST)
         self.login()
         return self.get_response()
+
+    def get_response(self):
+        """
+        Session login: return the user instead of a token. (With
+        REST_AUTH['TOKEN_MODEL'] = None the base view would answer an empty
+        204; the SPA reads `user` from this body and otherwise makes an extra
+        /api/auth/user/ round trip.)
+        """
+        from dj_rest_auth.app_settings import api_settings
+        user_data = api_settings.USER_DETAILS_SERIALIZER(
+            self.user, context=self.get_serializer_context()
+        ).data
+        return Response({'user': user_data}, status=status.HTTP_200_OK)
 
 
 @method_decorator(csrf_exempt, name='dispatch')

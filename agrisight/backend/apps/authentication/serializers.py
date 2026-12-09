@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from allauth.account.models import EmailAddress
 from dj_rest_auth.registration.serializers import RegisterSerializer
-from dj_rest_auth.serializers import UserDetailsSerializer
+from dj_rest_auth.serializers import UserDetailsSerializer, PasswordResetSerializer
 from allauth.account.adapter import get_adapter
 from allauth.account.utils import setup_user_email
 
@@ -238,8 +238,20 @@ class CustomLoginSerializer(serializers.Serializer):
                 elif not email_qs.filter(verified=True).exists():
                     raise serializers.ValidationError({'non_field_errors': ['E-mail is not verified.']})
 
+        # The password was checked above without authenticate(), so record the
+        # backend explicitly; django.contrib.auth.login() requires it when
+        # several AUTHENTICATION_BACKENDS are configured.
+        user.backend = 'django.contrib.auth.backends.ModelBackend'
         attrs['user'] = user
         return attrs
 
 
 
+
+
+class CustomPasswordResetSerializer(PasswordResetSerializer):
+    """Password reset e-mails link to the SPA's /reset-password page."""
+
+    def get_email_options(self):
+        from .adapters import frontend_password_reset_url
+        return {'url_generator': frontend_password_reset_url}
