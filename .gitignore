@@ -167,3 +167,6 @@ docker-data/
 # Built SPA copied into the backend for single-origin deploys
 agrisight/backend/frontend_dist/
 agrisight/backend/staticfiles/
+
+# Uploaded/generated media (satellite rasters, report PDFs)
+agrisight/backend/media/
