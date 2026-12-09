@@ -11,6 +11,7 @@ Usage:
 """
 
 import logging
+import re
 import tempfile
 import os
 import requests
@@ -169,7 +170,8 @@ class Command(BaseCommand):
         import zipfile
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             names = [n for n in archive.namelist() if n.lower().endswith(".geojson")]
-            adm2 = [n for n in names if "adm2" in os.path.basename(n).lower()]
+            # e.g. "cod_admin2.geojson" (COD-AB v01) or "cod_admbnda_adm2_....geojson"
+            adm2 = [n for n in names if re.search(r"adm(in)?2", os.path.basename(n).lower())]
             if not adm2:
                 self.stderr.write(f"No admin-2 GeoJSON in archive (found: {names})")
                 return None

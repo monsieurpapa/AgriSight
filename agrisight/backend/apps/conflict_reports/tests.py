@@ -481,10 +481,11 @@ class LoadOchaBoundariesZipTests(TestCase):
 
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
+            # Same layout as the real archive: cod_admin0..4 plus points/lines
             z.writestr("cod_admin1.geojson", json.dumps(fc(1, {"adm1_name": "Nord-Kivu"})))
-            z.writestr("cod_admin_boundaries/cod_adm2.geojson", json.dumps(fc(2, {
+            z.writestr("cod_adminpoints.geojson", "{}")
+            z.writestr("cod_admin2.geojson", json.dumps(fc(2, {
                 "adm2_name": "Rutshuru", "adm2_pcode": "CD6105", "adm1_name": "Nord-Kivu"})))
-            z.writestr("cod_adm2_other_province.geojson", "{}")
         return buf.getvalue()
 
     def test_loads_adm2_layer_from_cod_ab_zip(self):
