@@ -63,8 +63,19 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         from apps.geospatial.models import Region
 
+        approx = Region.all_objects.filter(name__endswith="(approx.)")
         if not Region.objects.exists():
             self._load_regions(skip_download=opts["skip_boundaries"])
+        elif approx.exists() and not opts["skip_boundaries"]:
+            # An earlier run couldn't download real boundaries. Try again and,
+            # if it works, replace the placeholder shapes and their simulated
+            # data (deleted with the regions) by the real territories.
+            self._try_download_boundaries()
+            if Region.all_objects.exclude(name__endswith="(approx.)").exists():
+                from apps.reports_alerts.models import Alert
+                approx.hard_delete()
+                Alert.objects.filter(regions__isnull=True, message__startswith="[Simulated]").delete()
+                self.stdout.write("Replaced approximate shapes with OCHA territory boundaries.")
         regions = list(Region.objects.all().order_by("province", "name"))
         self._fill_areas(regions)
 
@@ -76,18 +87,23 @@ class Command(BaseCommand):
             f"Demo ready: {len(regions)} regions, simulated indicators added for {created} regions."))
 
     # --- regions -----------------------------------------------------------
+    def _try_download_boundaries(self):
+        from apps.geospatial.models import Region
+        attempts = [[]] + [["--url", u] for u in BOUNDARY_URLS]
+        for extra in attempts:
+            try:
+                call_command("load_ocha_boundaries", *extra, stdout=self.stdout, stderr=self.stderr)
+            except Exception as exc:  # network / format problems
+                self.stderr.write(f"Boundary download failed: {exc}")
+            if Region.objects.exclude(name__endswith="(approx.)").exists():
+                self.stdout.write("Loaded OCHA COD-AB territory boundaries.")
+                return True
+        return False
+
     def _load_regions(self, skip_download):
         from apps.geospatial.models import Region
-        if not skip_download:
-            attempts = [[]] + [["--url", u] for u in BOUNDARY_URLS]
-            for extra in attempts:
-                try:
-                    call_command("load_ocha_boundaries", *extra, stdout=self.stdout, stderr=self.stderr)
-                except Exception as exc:  # network / format problems
-                    self.stderr.write(f"Boundary download failed: {exc}")
-                if Region.objects.exists():
-                    self.stdout.write("Loaded OCHA COD-AB territory boundaries.")
-                    return
+        if not skip_download and self._try_download_boundaries():
+            return
         self.stdout.write("Using approximate territory shapes (boundaries not downloaded).")
         for name, province, lon, lat in FALLBACK_TERRITORIES:
             circle = Point(lon, lat, srid=4326).buffer(0.22, quadsegs=12)

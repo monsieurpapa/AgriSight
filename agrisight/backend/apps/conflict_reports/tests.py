@@ -461,3 +461,53 @@ class StoredDataFallbackReportTests(TransactionTestCase):
         warnings = render.call_args[0][2]
         self.assertEqual(len(warnings), len(set(warnings)))
         self.assertIn("NDVI values are SIMULATED demo data, not real observations.", warnings)
+
+
+class LoadOchaBoundariesZipTests(TestCase):
+    """
+    The old single-file HDX URL returns 404. COD-AB v01 ships one zip with
+    every admin level and French field names (adm2_name, adm1_name).
+    """
+
+    @staticmethod
+    def _cod_zip():
+        import io, json, zipfile
+
+        def fc(level, props):
+            return {"type": "FeatureCollection", "features": [{
+                "type": "Feature", "properties": props,
+                "geometry": {"type": "Polygon", "coordinates": [[[29.2, -1.4], [29.6, -1.4], [29.6, -0.9], [29.2, -0.9], [29.2, -1.4]]]},
+            }]}
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("cod_admin1.geojson", json.dumps(fc(1, {"adm1_name": "Nord-Kivu"})))
+            z.writestr("cod_admin_boundaries/cod_adm2.geojson", json.dumps(fc(2, {
+                "adm2_name": "Rutshuru", "adm2_pcode": "CD6105", "adm1_name": "Nord-Kivu"})))
+            z.writestr("cod_adm2_other_province.geojson", "{}")
+        return buf.getvalue()
+
+    def test_loads_adm2_layer_from_cod_ab_zip(self):
+        from django.core.management import call_command
+        from apps.geospatial.models import Region
+        response = MagicMock(content=self._cod_zip())
+        response.raise_for_status.return_value = None
+        with patch("apps.conflict_reports.management.commands.load_ocha_boundaries.requests.get", return_value=response):
+            call_command("load_ocha_boundaries", stdout=MagicMock(), stderr=MagicMock())
+        region = Region.objects.get()
+        self.assertEqual((region.name, region.province, region.code), ("Rutshuru", "North Kivu", "CD6105"))
+        self.assertGreater(region.area_hectares, 1000)
+
+    def test_seed_demo_replaces_approximate_shapes_when_download_works(self):
+        from django.core.management import call_command
+        from apps.geospatial.models import Region, SatelliteImage
+        call_command("seed_demo", "--skip-boundaries", stdout=MagicMock(), stderr=MagicMock())
+        self.assertTrue(Region.objects.filter(name__endswith="(approx.)").exists())
+
+        response = MagicMock(content=self._cod_zip())
+        response.raise_for_status.return_value = None
+        with patch("apps.conflict_reports.management.commands.load_ocha_boundaries.requests.get", return_value=response):
+            call_command("seed_demo", stdout=MagicMock(), stderr=MagicMock())
+        self.assertEqual(list(Region.objects.values_list("name", flat=True)), ["Rutshuru"])
+        self.assertTrue(SatelliteImage.objects.filter(region__name="Rutshuru").exists())
+        self.assertFalse(SatelliteImage.objects.filter(region__name__endswith="(approx.)").exists())
