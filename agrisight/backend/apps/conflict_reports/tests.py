@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from unittest.mock import patch, MagicMock
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -381,3 +381,83 @@ class FeedbackTests(APITestCase):
             format="json",
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class StoredDataFallbackTests(TestCase):
+    """
+    Without Sentinel Hub / ACLED credentials, reports had no NDVI or conflict
+    signal even when processed NDVI and conflict events were stored in
+    AgriSight. They now fall back to stored data and say so (and flag
+    simulated demo data explicitly).
+    """
+
+    def setUp(self):
+        from django.contrib.gis.geos import MultiPolygon, Point, Polygon
+        from django.utils import timezone
+        from apps.analytics.models import ConflictEvent
+        from apps.geospatial.models import Region, SatelliteImage, VegetationIndex
+
+        self.region = Region.objects.create(
+            name="Masisi", code="CD6104", country="DRC", province="North Kivu",
+            geometry=MultiPolygon(Polygon(((28.7, -1.6), (29.1, -1.6), (29.1, -1.2), (28.7, -1.2), (28.7, -1.6))), srid=4326),
+        )
+        now = timezone.now()
+        for days_ago, ndvi in ((100, 0.70), (80, 0.68), (60, 0.66), (10, 0.50), (5, 0.48)):
+            img = SatelliteImage.objects.create(
+                region=self.region, acquisition_date=now - timedelta(days=days_ago),
+                satellite_name="Sentinel-2 (simulated)", cloud_cover_percentage=5, resolution_meters=10,
+                bands_available=["B04", "B08"], image_path="demo://x", is_processed=True)
+            VegetationIndex.objects.create(satellite_image=img, index_type="NDVI", mean_value=ndvi,
+                                           min_value=0.1, max_value=0.9, std_deviation=0.1, raster_path="demo://n")
+        ConflictEvent.objects.create(
+            region=self.region, event_date=date.today() - timedelta(days=3), event_type="Battles",
+            description="x", source="Simulated (demo)", intensity=3,
+            location=Point(28.9, -1.4, srid=4326), affected_radius_km=10)
+        self.start, self.end = date.today() - timedelta(days=20), date.today()
+
+    def test_ndvi_falls_back_to_stored_imagery(self):
+        from .tasks import _ndvi_current_from_database, _ndvi_baseline_from_database
+        current = _ndvi_current_from_database(self.region, self.start, self.end)
+        self.assertAlmostEqual(current["ndvi_current"], 0.49, places=3)
+        self.assertTrue(any("SIMULATED" in w for w in current["warnings"]))
+        mean, std = _ndvi_baseline_from_database(self.region)
+        self.assertAlmostEqual(mean, 0.604, places=3)
+        self.assertGreater(std, 0)
+
+    def test_conflict_events_fall_back_to_stored_records(self):
+        from .tasks import _conflict_events_from_database
+        result = _conflict_events_from_database(self.region, self.start, self.end)
+        self.assertEqual(result["event_count"], 1)
+        self.assertTrue(any("SIMULATED" in w for w in result["warnings"]))
+
+    def test_no_stored_conflict_records_keeps_signal_missing(self):
+        from apps.analytics.models import ConflictEvent
+        from .tasks import _conflict_events_from_database
+        ConflictEvent.objects.all().delete()
+        self.assertIsNone(_conflict_events_from_database(self.region, self.start, self.end)["event_count"])
+
+
+
+class StoredDataFallbackReportTests(TransactionTestCase):
+    """End to end: the report task (which fetches signals in worker threads) uses the fallbacks."""
+
+    setUp = StoredDataFallbackTests.setUp
+
+    @patch("apps.conflict_reports.tasks.fetch_conflict_events",
+           return_value={"event_count": None, "warnings": ["ACLED credentials not configured"]})
+    def test_report_uses_fallbacks_and_dedupes_warnings(self, _acled):
+        from .tasks import generate_conflict_report
+        user = get_user_model().objects.create_user(
+            username="analyst", email="analyst@example.org", password="x", user_type="humanitarian")
+        report = ConflictReport.objects.create(
+            user=user, district_ids=[self.region.pk], start_date=self.start, end_date=self.end)
+        with patch("apps.conflict_reports.tasks.render_report_pdf", return_value=b"%PDF-1.4") as render:
+            generate_conflict_report(str(report.id))
+        report.refresh_from_db()
+        self.assertEqual(report.status, ConflictReport.Status.COMPLETE, report.error_message)
+        snap = report.snapshots.get()
+        self.assertEqual(snap.conflict_event_count, 1)
+        self.assertIsNotNone(snap.ndvi_anomaly)
+        warnings = render.call_args[0][2]
+        self.assertEqual(len(warnings), len(set(warnings)))
+        self.assertIn("NDVI values are SIMULATED demo data, not real observations.", warnings)

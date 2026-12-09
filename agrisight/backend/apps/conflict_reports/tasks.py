@@ -105,6 +105,10 @@ def generate_conflict_report(self, report_id: str):
             },
         )
 
+    # The same warning (e.g. "ACLED credentials not configured") comes back
+    # once per district; list each only once in the PDF.
+    all_warnings = list(dict.fromkeys(all_warnings))
+
     # Generate PDF
     try:
         pdf_bytes = render_report_pdf(report, snapshots, all_warnings)
@@ -142,7 +146,13 @@ def _fetch_district_data(district: Region, start: date, end: date) -> dict:
         return _fetch_ndvi_current(district, bbox, start, end)
 
     def fetch_acled():
-        return fetch_conflict_events(district.name, district.acled_name_aliases, start, end)
+        result = fetch_conflict_events(district.name, district.acled_name_aliases, start, end)
+        if result.get("event_count") is None:
+            stored = _conflict_events_from_database(district, start, end)
+            if stored["event_count"] is not None:
+                stored["warnings"] = result.get("warnings", []) + stored["warnings"]
+                return stored
+        return result
 
     def fetch_unhcr():
         return fetch_displacement_data(district.name, district.province, start, end)
@@ -153,14 +163,26 @@ def _fetch_district_data(district: Region, start: date, end: date) -> dict:
     def fetch_hdx():
         return fetch_health_alerts(district.name, district.code, start, end)
 
+    def in_thread(fn):
+        # Each worker thread gets its own Django DB connection (used by the
+        # stored-data fallbacks and the CHIRPS baseline cache); close it when
+        # the thread's work is done instead of leaving it to garbage collection.
+        def run():
+            from django.db import connection
+            try:
+                return fn()
+            finally:
+                connection.close()
+        return run
+
     results = {}
     with ThreadPoolExecutor(max_workers=5) as executor:
         futures = {
-            "ndvi": executor.submit(fetch_ndvi),
-            "acled": executor.submit(fetch_acled),
-            "unhcr": executor.submit(fetch_unhcr),
-            "chirps": executor.submit(fetch_chirps),
-            "hdx": executor.submit(fetch_hdx),
+            "ndvi": executor.submit(in_thread(fetch_ndvi)),
+            "acled": executor.submit(in_thread(fetch_acled)),
+            "unhcr": executor.submit(in_thread(fetch_unhcr)),
+            "chirps": executor.submit(in_thread(fetch_chirps)),
+            "hdx": executor.submit(in_thread(fetch_hdx)),
         }
         for key, fut in futures.items():
             try:
@@ -229,7 +251,68 @@ def _get_ndvi_baseline(district: Region, bbox: list) -> tuple:
         return mean, std
     except Exception as exc:
         logger.warning("Could not compute NDVI baseline for %s: %s", district.name, exc)
+        # Not cached: a real Sentinel Hub baseline should replace it once
+        # credentials are configured.
+        return _ndvi_baseline_from_database(district)
+
+
+def _conflict_events_from_database(district: Region, start: date, end: date) -> dict:
+    """
+    Fallback when ACLED is unavailable (e.g. no API key): count conflict events
+    already recorded in AgriSight for the district and period.
+    """
+    from apps.analytics.models import ConflictEvent
+    events = ConflictEvent.objects.filter(region=district, event_date__gte=start, event_date__lte=end)
+    if not ConflictEvent.objects.filter(region=district).exists():
+        return {"event_count": None, "warnings": []}
+    warnings = ["Conflict events taken from records stored in AgriSight (live ACLED data unavailable)."]
+    if events.filter(source__icontains="simulated").exists():
+        warnings.append("Conflict events are SIMULATED demo data, not real incidents.")
+    return {
+        "event_count": events.count(),
+        "warnings": warnings,
+        "events_detail": [
+            {"date": str(e.event_date), "type": e.event_type, "source": e.source}
+            for e in events.order_by("-event_date")[:10]
+        ],
+    }
+
+
+def _stored_ndvi(district: Region):
+    from apps.geospatial.models import VegetationIndex
+    return VegetationIndex.objects.filter(
+        satellite_image__region=district, index_type="NDVI", satellite_image__is_processed=True,
+    )
+
+
+def _ndvi_baseline_from_database(district: Region) -> tuple:
+    """(mean, std) of all processed NDVI stored for the district, or (None, None)."""
+    import statistics
+    values = [v for v in _stored_ndvi(district).values_list("mean_value", flat=True) if v is not None]
+    if len(values) < 3:
         return None, None
+    return statistics.mean(values), statistics.pstdev(values)
+
+
+def _ndvi_current_from_database(district: Region, start: date, end: date) -> dict:
+    """
+    Fallback when the Sentinel Hub Statistical API is unavailable: mean NDVI
+    of imagery already processed and stored for the district in the period.
+    Without it, deployments with no Sentinel Hub credentials produced reports
+    with no vegetation signal even though processed NDVI was in the database.
+    """
+    import statistics
+    rows = list(_stored_ndvi(district).filter(
+        satellite_image__acquisition_date__date__gte=start,
+        satellite_image__acquisition_date__date__lte=end,
+    ).values_list("mean_value", "satellite_image__satellite_name"))
+    values = [v for v, _ in rows if v is not None]
+    if not values:
+        return {"ndvi_current": None, "warnings": []}
+    warnings = ["NDVI taken from processed imagery stored in AgriSight (live Sentinel Hub data unavailable)."]
+    if any("simulated" in (name or "").lower() for _, name in rows):
+        warnings.append("NDVI values are SIMULATED demo data, not real observations.")
+    return {"ndvi_current": statistics.mean(values), "warnings": warnings}
 
 
 def _compute_ndvi_baseline_inline(district: Region, bbox: list) -> tuple:
@@ -326,11 +409,17 @@ def _fetch_ndvi_current(district: Region, bbox: list, start: date, end: date) ->
             if mean is not None:
                 means.append(float(mean))
         if not means:
+            fallback = _ndvi_current_from_database(district, start, end)
+            if fallback["ndvi_current"] is not None:
+                return fallback
             return {"ndvi_current": None, "warnings": ["Sentinel Hub: no NDVI data returned for period"]}
         import statistics
         return {"ndvi_current": statistics.mean(means), "warnings": []}
     except Exception as exc:
         logger.warning("Sentinel Hub NDVI fetch failed for %s: %s", district.name, exc)
+        fallback = _ndvi_current_from_database(district, start, end)
+        if fallback["ndvi_current"] is not None:
+            return fallback
         return {"ndvi_current": None, "warnings": [f"Sentinel Hub NDVI data unavailable: {type(exc).__name__}"]}
 
 
