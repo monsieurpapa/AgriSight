@@ -163,3 +163,7 @@ docker-data/
 .env.local
 .env.*.local
 .gstack/
+
+# Built SPA copied into the backend for single-origin deploys
+agrisight/backend/frontend_dist/
+agrisight/backend/staticfiles/

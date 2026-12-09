@@ -1,3 +1,4 @@
+import os
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -242,21 +243,26 @@ def auth_config(request):
     }
 
     return Response({
+        'demo_mode': getattr(settings, 'DEMO_MODE', False),
+        'email_verification': getattr(settings, 'ACCOUNT_EMAIL_VERIFICATION', 'mandatory'),
         'social_providers': {
             'google': {
-                'enabled': True,
+                # Login buttons are only useful once OAuth credentials exist.
+                'enabled': bool(os.environ.get('GOOGLE_OAUTH_CLIENT_ID')),
                 'name': 'Google'
             },
             'facebook': {
-                'enabled': True,
+                # Login buttons are only useful once OAuth credentials exist.
+                'enabled': bool(os.environ.get('FACEBOOK_OAUTH_CLIENT_ID')),
                 'name': 'Facebook'
             },
             'github': {
-                'enabled': True,
+                # Login buttons are only useful once OAuth credentials exist.
+                'enabled': bool(os.environ.get('GITHUB_OAUTH_CLIENT_ID')),
                 'name': 'GitHub'
             }
         },
-        'email_verification_required': True,
+        'email_verification_required': getattr(settings, 'ACCOUNT_EMAIL_VERIFICATION', 'mandatory') == 'mandatory',
         'password_requirements': {
             'min_length': 8,
             'require_uppercase': True,

@@ -11,6 +11,7 @@ Usage:
 """
 
 import logging
+import re
 import tempfile
 import os
 import requests
@@ -20,12 +21,19 @@ from django.core.management.base import BaseCommand
 
 logger = logging.getLogger(__name__)
 
+# COD-AB "version 01" release: one zip holding admin levels 0-4 as GeoJSON.
+# (The previous single-file URL, .../resource/drc_admbnda_adm2_ocha_itos_20190401.geojson,
+# now returns 404.)
 OCHA_HDX_URL = (
-    "https://data.humdata.org/dataset/cod-ab-cod/"
-    "resource/drc_admbnda_adm2_ocha_itos_20190401.geojson"
+    "https://data.humdata.org/dataset/f42132b9-8cc6-4201-b020-9259c56e8868/"
+    "resource/88bf3dc9-7043-4d80-889d-359b53e35b33/download/cod_admin_boundaries.geojson.zip"
 )
 
-TARGET_PROVINCES = {"north kivu", "sud-kivu", "south kivu", "ituri"}
+# Simplification tolerance in degrees (~200 m): keeps territory outlines
+# recognisable while making map payloads small enough for slow connections.
+SIMPLIFY_TOLERANCE = 0.002
+
+TARGET_PROVINCES = {"north kivu", "nord-kivu", "sud-kivu", "south kivu", "ituri"}
 
 ACLED_ALIASES = {
     "Beni": ["Beni Territory", "Beni-Ville"],
@@ -75,6 +83,7 @@ class Command(BaseCommand):
         # Ensure WGS84
         if gdf.crs is not None and not gdf.crs.equals("EPSG:4326"):
             gdf = gdf.to_crs("EPSG:4326")
+        gdf["geometry"] = gdf.geometry.simplify(SIMPLIFY_TOLERANCE, preserve_topology=True)
 
         created = 0
         updated = 0
@@ -102,6 +111,7 @@ class Command(BaseCommand):
                 continue
 
             pcode = row.get("ADM2_PCODE") or row.get("adm2_pcode") or ""
+            name = name.strip()
             _, was_created = Region.objects.update_or_create(
                 name=name,
                 province=province,
@@ -136,8 +146,10 @@ class Command(BaseCommand):
         self.stdout.write(f"Downloading boundaries from {url} ...")
         tmp_path = None
         try:
-            resp = requests.get(url, timeout=60)
+            resp = requests.get(url, timeout=120)
             resp.raise_for_status()
+            if resp.content[:2] == b"PK":  # zip archive with several admin levels
+                return self._read_adm2_from_zip(resp.content)
             with tempfile.NamedTemporaryFile(suffix=".geojson", delete=False) as tmp:
                 tmp_path = tmp.name
                 tmp.write(resp.content)
@@ -152,15 +164,33 @@ class Command(BaseCommand):
                 except OSError:
                     pass
 
+    def _read_adm2_from_zip(self, content: bytes):
+        """Pick the admin-2 GeoJSON layer out of a COD-AB zip."""
+        import io
+        import zipfile
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            names = [n for n in archive.namelist() if n.lower().endswith(".geojson")]
+            # e.g. "cod_admin2.geojson" (COD-AB v01) or "cod_admbnda_adm2_....geojson"
+            adm2 = [n for n in names if re.search(r"adm(in)?2", os.path.basename(n).lower())]
+            if not adm2:
+                self.stderr.write(f"No admin-2 GeoJSON in archive (found: {names})")
+                return None
+            with tempfile.TemporaryDirectory() as tmpdir:
+                path = archive.extract(adm2[0], tmpdir)
+                self.stdout.write(f"Reading {adm2[0]}")
+                gdf = gpd.read_file(path, engine="fiona")
+                return gdf
+
     def _extract_name(self, row) -> str:
-        for key in ("ADM2_EN", "adm2_en", "NAME_2", "name", "ADM2NAME"):
+        # COD-AB v01 uses adm2_name (French); older releases ADM2_EN / ADM2_FR.
+        for key in ("ADM2_EN", "adm2_en", "adm2_name", "ADM2_FR", "adm2_fr", "NAME_2", "name", "ADM2NAME"):
             val = row.get(key)
             if val:
                 return str(val).strip()
         return ""
 
     def _extract_province(self, row) -> str:
-        for key in ("ADM1_EN", "adm1_en", "NAME_1", "province", "ADM1NAME"):
+        for key in ("ADM1_EN", "adm1_en", "adm1_name", "ADM1_FR", "adm1_fr", "NAME_1", "province", "ADM1NAME"):
             val = row.get(key)
             if val:
                 return str(val).strip()

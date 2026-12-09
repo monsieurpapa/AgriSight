@@ -123,13 +123,15 @@ const Register = () => {
             </div>
             <CardTitle className="text-2xl font-bold text-green-600">Registration Successful!</CardTitle>
             <CardDescription>
-              Please check your email to verify your account before signing in.
+              {authConfig?.email_verification_required === false
+                ? 'Your account is ready. You can sign in now.'
+                : 'Please check your email to verify your account before signing in.'}
             </CardDescription>
           </CardHeader>
           
           <CardContent className="space-y-4">
             <div className="text-center text-sm text-gray-600">
-              <p>We've sent a verification email to:</p>
+              <p>{authConfig?.email_verification_required === false ? 'Registered as:' : "We've sent a verification email to:"}</p>
               <p className="font-medium text-gray-900">{formData.email}</p>
             </div>
             

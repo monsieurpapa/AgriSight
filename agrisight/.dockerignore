@@ -1,0 +1,12 @@
+**/node_modules
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
+frontend/dist
+frontend/coverage
+backend/staticfiles
+backend/media
+backend/logs/*.log
+backend/dump.rdb
+**/.pytest_cache

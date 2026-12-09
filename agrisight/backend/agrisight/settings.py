@@ -15,9 +15,23 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me-in-producti
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
+if not DEBUG and SECRET_KEY == 'django-insecure-change-me-in-production':
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('Set SECRET_KEY when DEBUG is off.')
+
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,0.0.0.0', cast=lambda v: [s.strip() for s in v.split(',')])
+# Railway exposes the service's public hostname; accept it automatically.
+_RAILWAY_DOMAIN = config('RAILWAY_PUBLIC_DOMAIN', default='')
+if _RAILWAY_DOMAIN and _RAILWAY_DOMAIN not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_RAILWAY_DOMAIN)
+# Railway's healthcheck calls the container on this internal hostname.
+if config('RAILWAY_ENVIRONMENT_NAME', default='') and 'healthcheck.railway.app' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('healthcheck.railway.app')
 if 'testserver' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append('testserver')
+
+# Demo deployments show a "demo data" banner and seed sample indicators.
+DEMO_MODE = config('DEMO_MODE', default=False, cast=bool)
 
 # Application definition
 DJANGO_APPS = [
@@ -123,9 +137,28 @@ DATABASES = {
         'PASSWORD': config('DB_PASSWORD', default='agrisight_password'),
         'HOST': config('DB_HOST', default='postgres'),
         'PORT': config('DB_PORT', default='5432'),
-        'CONN_MAX_AGE': 600,  # 10 minutes
+        # The app is served by an ASGI server (uvicorn, Channels). Under ASGI,
+        # sync DB code runs in per-request worker threads, so persistent
+        # connections (the old 600 s) were never reused or closed and piled up
+        # until Postgres refused new clients ("too many clients already").
+        # Django recommends CONN_MAX_AGE=0 with ASGI.
+        'CONN_MAX_AGE': config('DB_CONN_MAX_AGE', default=0, cast=int),
+        'CONN_HEALTH_CHECKS': True,
     }
 }
+
+# Hosted Postgres (Railway, Heroku, ...) provides a single DATABASE_URL.
+_DATABASE_URL = config('DATABASE_URL', default='')
+if _DATABASE_URL:
+    from urllib.parse import urlparse, unquote
+    _db = urlparse(_DATABASE_URL)
+    DATABASES['default'].update({
+        'NAME': _db.path.lstrip('/'),
+        'USER': unquote(_db.username or ''),
+        'PASSWORD': unquote(_db.password or ''),
+        'HOST': _db.hostname or '',
+        'PORT': str(_db.port or 5432),
+    })
 
 # Custom User Model
 AUTH_USER_MODEL = 'users.User'
@@ -159,6 +192,14 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Built single-page app (Dockerfile.railway copies `pnpm build` output here).
+# When present, WhiteNoise serves its files from the site root and
+# agrisight.urls falls back to its index.html for client-side routes, so the
+# API and the app share one origin (session cookies + CSRF just work).
+SPA_DIST_DIR = Path(config('SPA_DIST_DIR', default=str(BASE_DIR / 'frontend_dist')))
+if (SPA_DIST_DIR / 'index.html').exists():
+    WHITENOISE_ROOT = SPA_DIST_DIR
 
 # Media files
 MEDIA_URL = '/media/'
@@ -196,6 +237,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:8000",
 ]
 
+CORS_ALLOWED_ORIGINS += config('CORS_ALLOWED_ORIGINS', default='', cast=lambda v: [x.strip() for x in v.split(',') if x.strip()])
+
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool)
 
@@ -222,6 +265,7 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:80",
     "http://127.0.0.1:80",
 ]
+CSRF_TRUSTED_ORIGINS += config('CSRF_TRUSTED_ORIGINS', default='', cast=lambda v: [x.strip() for x in v.split(',') if x.strip()])
 
 # Respect X-Forwarded-Proto when behind a reverse proxy (set USE_X_FORWARDED_PROTO=True)
 USE_X_FORWARDED_PROTO = config('USE_X_FORWARDED_PROTO', default=False, cast=bool)
@@ -236,6 +280,9 @@ FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
 SITE_DOMAIN = config('SITE_DOMAIN', default=FRONTEND_URL.split('://', 1)[-1].rstrip('/'))
 SITE_NAME = config('SITE_NAME', default='AgriSight')
 ACCOUNT_USER_DISPLAY = 'apps.authentication.adapters.user_display'
+_FRONTEND_ORIGIN = FRONTEND_URL.rstrip('/')
+if _FRONTEND_ORIGIN.startswith('https://') and _FRONTEND_ORIGIN not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(_FRONTEND_ORIGIN)
 
 # Django Allauth Configuration
 AUTHENTICATION_BACKENDS = [
@@ -244,7 +291,8 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_EMAIL_VERIFICATION = 'mandatory'  # Require email verification
+# 'mandatory' needs working SMTP; a demo without e-mail can use 'optional'.
+ACCOUNT_EMAIL_VERIFICATION = config('ACCOUNT_EMAIL_VERIFICATION', default='mandatory')
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
@@ -335,8 +383,9 @@ EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 
 # Celery Configuration
-CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://redis:6379/0')
-CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://redis:6379/0')
+# Hosted Redis usually provides one REDIS_URL; use it unless overridden.
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default=config('REDIS_URL', default='redis://redis:6379/0'))
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default=CELERY_BROKER_URL)
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -454,8 +503,9 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_SECONDS = 31536000
-    SECURE_REDIRECT_EXEMPT = []
-    SECURE_SSL_REDIRECT = True
+    # Platform healthchecks call the container over plain HTTP.
+    SECURE_REDIRECT_EXEMPT = [r'^health/']
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 

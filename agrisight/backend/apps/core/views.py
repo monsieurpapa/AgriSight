@@ -147,3 +147,17 @@ def log_frontend_error(request):
     except Exception as exc:
         logger.exception(f"Failed to log frontend error: {exc}")
         return Response({'status': 'failed'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+def spa_index(request, *args, **kwargs):
+    """
+    Serve the single-page app's index.html (see agrisight.urls). Not cached,
+    so a new deploy's asset hashes are picked up immediately.
+    """
+    from django.conf import settings
+    from django.http import HttpResponse
+
+    index = settings.SPA_DIST_DIR / 'index.html'
+    response = HttpResponse(index.read_bytes(), content_type='text/html; charset=utf-8')
+    response['Cache-Control'] = 'no-cache'
+    return response

@@ -219,6 +219,9 @@ const Analytics = () => {
   };
 
   // Process stress events by type for pie chart
+  const recentStressEvents = toFlatFeatureList(stressSummary?.recent_events).slice(0, 5);
+  const recentConflictEvents = toFlatFeatureList(conflictSummary?.recent_events).slice(0, 5);
+
   const stressEventsByType = stressSummary ? Object.entries(stressSummary.events_by_type || {}).map(([type, count]) => ({
     name: type.charAt(0).toUpperCase() + type.slice(1),
     value: count,
@@ -577,7 +580,12 @@ const Analytics = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {toFlatFeatureList(stressSummary?.recent_events).slice(0, 5).map((event) => {
+                {recentStressEvents.length === 0 && (
+                  <p className="text-gray-500 dark:text-gray-400 text-center py-8">
+                    No recent stress events found
+                  </p>
+                )}
+                {recentStressEvents.map((event) => {
                   const severityLevel = normalizeSeverityLevel(event.severity);
                   return (
                   <div key={event.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
@@ -609,11 +617,7 @@ const Analytics = () => {
                     </div>
                   </div>
                   );
-                })} || (
-                  <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                    No recent stress events found
-                  </p>
-                )}
+                })}
               </div>
             </CardContent>
           </Card>
@@ -697,7 +701,12 @@ const Analytics = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {toFlatFeatureList(conflictSummary?.recent_events).slice(0, 5).map((event) => (
+                {recentConflictEvents.length === 0 && (
+                  <p className="text-gray-500 dark:text-gray-400 text-center py-8">
+                    No recent conflict events found
+                  </p>
+                )}
+                {recentConflictEvents.map((event) => (
                   <div key={event.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                     <div className="flex items-center space-x-3">
                       <div className="w-2 h-2 rounded-full bg-red-500" />
@@ -719,11 +728,7 @@ const Analytics = () => {
                       </p>
                     </div>
                   </div>
-                )) || (
-                  <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                    No recent conflict events found
-                  </p>
-                )}
+                ))}
               </div>
             </CardContent>
           </Card>

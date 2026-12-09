@@ -8,54 +8,86 @@ on:
 
 jobs:
   backend-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    services:
+      # GeoDjango needs PostGIS; SQLite cannot run the spatial models or migrations.
+      postgres:
+        image: postgis/postgis:15-3.4
+        env:
+          POSTGRES_DB: agrisight
+          POSTGRES_USER: agrisight_user
+          POSTGRES_PASSWORD: agrisight_password
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U agrisight_user"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: [ "6379:6379" ]
+    env:
+      SECRET_KEY: ci-secret-key
+      DEBUG: "True"
+      DATABASE_URL: postgres://agrisight_user:agrisight_password@localhost:5432/agrisight
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
+
+      - name: Install GDAL, GEOS, PROJ and WeasyPrint system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gdal-bin libgdal-dev libgeos-dev libproj-dev \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libffi-dev
+
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          
-      - name: Install dependencies
+          cache: pip
+          cache-dependency-path: agrisight/backend/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: agrisight/backend
         run: |
-          python -m pip install --upgrade pip
-          pip install -r agrisight/backend/requirements.txt
-          
-      - name: Run Backend Tests
-        run: |
-          cd agrisight/backend
-          # Mocking database for simple CI if needed, or using SQLite for speed
-          # In a real scenario, use a Postgres action
-          python manage.py test
-        env:
-          SECRET_KEY: "ci-secret-key"
-          DEBUG: "True"
-          DB_ENGINE: "django.db.backends.sqlite3"
+          python -m pip install --upgrade pip "setuptools<81" wheel
+          # The GDAL Python binding must match the system library version.
+          sed -i "s/^GDAL==.*/GDAL==$(gdal-config --version)/" requirements.txt
+          pip install -r requirements.txt
+
+      - name: Check migrations are up to date
+        working-directory: agrisight/backend
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run backend tests
+        working-directory: agrisight/backend
+        run: python manage.py test --noinput
 
   frontend-check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: agrisight/frontend
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: agrisight/frontend/package.json
+
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: agrisight/frontend/package-lock.json
-          
+          cache: pnpm
+          cache-dependency-path: agrisight/frontend/pnpm-lock.yaml
+
       - name: Install dependencies
-        run: |
-          cd agrisight/frontend
-          npm install
-          
-      - name: Lint and Format
-        run: |
-          cd agrisight/frontend
-          npm run lint || true # Don't fail the build yet, just report
-          
-      - name: Build Check
-        run: |
-          cd agrisight/frontend
-          npm run build
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (report only)
+        run: pnpm run lint || true
+
+      - name: Unit tests
+        run: pnpm exec vitest run
+
+      - name: Build
+        run: pnpm run build

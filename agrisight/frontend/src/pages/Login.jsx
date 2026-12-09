@@ -198,13 +198,16 @@ const Login = () => {
                 'Sign In'
               )}
             </Button>
-            <p className="text-xs text-gray-500 text-center">
-              Email verification is required before signing in.
-            </p>
+            {authConfig?.email_verification_required !== false && (
+              <p className="text-xs text-gray-500 text-center">
+                Email verification is required before signing in.
+              </p>
+            )}
           </form>
 
           {/* Social Login Section */}
-          {authConfig?.social_providers && (
+          {authConfig?.social_providers &&
+            Object.values(authConfig.social_providers).some((p) => p?.enabled) && (
             <>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
