@@ -9,6 +9,19 @@ from simple_history.models import HistoricalRecords
 import uuid
 
 
+def geometry_area_hectares(geometry):
+    """
+    Area of a geometry in hectares.
+
+    Geometries are stored in EPSG:4326, whose units are degrees, so
+    `geometry.area` is in square degrees. Dividing that by 10,000 (as this
+    model used to) gave ~0.00002 ha for a whole territory. Project to
+    EPSG:6933 (World Cylindrical Equal Area, metres) first.
+    """
+    projected = geometry.transform(6933, clone=True) if geometry.srid not in (None, 6933) else geometry
+    return round(projected.area / 10_000, 1)
+
+
 class Region(TimeStampedModel, SoftDeleteModel):
     """
     Geographical regions being monitored.
@@ -31,8 +44,7 @@ class Region(TimeStampedModel, SoftDeleteModel):
     def save(self, *args, **kwargs):
         # Calculate area in hectares if not provided
         if not self.area_hectares and self.geometry:
-            # Convert square meters to hectares (1 hectare = 10,000 sq meters)
-            self.area_hectares = self.geometry.area / 10000
+            self.area_hectares = geometry_area_hectares(self.geometry)
         super().save(*args, **kwargs)
 
 

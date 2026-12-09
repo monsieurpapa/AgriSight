@@ -170,3 +170,18 @@ class RegionGeoJSONRegressionTests(TestCase):
         self.assertIsInstance(feature["geometry"], dict)
         self.assertEqual(feature["geometry"]["type"], "MultiPolygon")
         self.assertEqual(feature["geometry"]["coordinates"][0][0][0], [29.2, -1.4])
+
+
+class RegionAreaRegressionTests(TestCase):
+    """
+    Regression: Region.save() divided the area in *square degrees* by 10,000,
+    so a whole territory got ~0.00002 ha and dashboard "Total Area" was ~0.
+    """
+
+    def test_area_is_computed_in_hectares(self):
+        from django.contrib.gis.geos import MultiPolygon, Polygon
+        from apps.geospatial.models import Region
+        # ~0.1° x 0.1° box at the equator ≈ 11.1 km x 11.1 km ≈ 12,300 ha
+        box = MultiPolygon(Polygon(((29.0, 0.0), (29.1, 0.0), (29.1, 0.1), (29.0, 0.1), (29.0, 0.0))), srid=4326)
+        region = Region.objects.create(name="Box", code="X1", country="DRC", province="North Kivu", geometry=box)
+        self.assertAlmostEqual(region.area_hectares, 12_364, delta=150)
