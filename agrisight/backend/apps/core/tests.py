@@ -572,3 +572,33 @@ class AgriSightConsumerTests(TransactionTestCase):
         self.assertEqual(response, {'type': 'pong'})
 
         await communicator.disconnect()
+
+
+class GrantAdminCommandTests(TestCase):
+    """grant_admin promotes existing accounts only, and never touches passwords."""
+
+    def test_promotes_existing_account_without_changing_password(self):
+        from io import StringIO
+        from django.core.management import call_command
+        User = get_user_model()
+        user = User.objects.create_user(username='dieu', email='Person@Example.org',
+                                        password='their-own-pass', user_type='researcher')
+        old_hash = user.password
+        out = StringIO()
+        with patch.dict('os.environ', {'ADMIN_EMAILS': ' person@example.org , nobody@example.org'}):
+            call_command('grant_admin', stdout=out)
+        user.refresh_from_db()
+        self.assertEqual(user.user_type, 'admin')
+        self.assertTrue(user.is_staff and user.is_superuser)
+        self.assertEqual(user.password, old_hash)
+        self.assertIn('person@example.org is now an administrator', out.getvalue())
+        self.assertIn('no account for nobody@example.org', out.getvalue())
+        self.assertFalse(User.objects.filter(email='nobody@example.org').exists())
+
+    def test_no_emails_is_a_no_op(self):
+        from io import StringIO
+        from django.core.management import call_command
+        out = StringIO()
+        with patch.dict('os.environ', {'ADMIN_EMAILS': ''}):
+            call_command('grant_admin', stdout=out)
+        self.assertEqual(out.getvalue(), '')

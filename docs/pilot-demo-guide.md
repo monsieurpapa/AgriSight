@@ -11,6 +11,8 @@
 
 Both accounts share one password, kept in the web service's `DEMO_PASSWORD` variable on Railway. It is not stored in this repository. To rotate it, change the variable; the next start of `seed_demo` resets both accounts.
 
+**Your own administrator account:** list the address in the web service's `ADMIN_EMAILS` variable (comma-separated). On each start, any existing account with that address becomes an administrator. Its password is never changed, and no account is created: sign up first, then redeploy.
+
 ## What is real and what is simulated
 
 The amber banner across the top of every page tells visitors that the site is a demo.
