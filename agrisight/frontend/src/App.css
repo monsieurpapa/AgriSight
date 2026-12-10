@@ -3,111 +3,161 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
-
+/*
+ * AgriSight design system — tokens from DESIGN.md.
+ * Dark is the primary experience (class "dark" on <html>, set in main.jsx);
+ * the light palette is the DESIGN.md light-mode override.
+ *
+ * DESIGN.md's --muted (text) and --accent (green) mean something different from
+ * shadcn's --muted / --accent (surfaces), so the shadcn colour utilities are
+ * mapped straight to DESIGN.md tokens in @theme below rather than through
+ * shadcn variables of the same name.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Light mode (DESIGN.md override) */
+  --bg: #F2EDE3;
+  --surface: #EAE3D5;
+  --surface-high: #E0D8C8;
+  --grid: #C2B9AB;
+  --text: #1C1F1D;
+  --muted: #6B6860;
+  --faint: #A09890;
+  --accent: #2C5E3A;
+  --accent-dim: #C8DDCC;
+  --warn: #8F4E12;
+  --warn-dim: #F5DFC3;
+  --crit: #7A2219;
+  --crit-dim: #F0C8C4;
+  --catastrophe: #6B3D63;
+  --catastrophe-dim: #E8D5E3;
+  --ok: #2C5E3A;
+  --ok-dim: #C8E0CC;
+  --on-accent: #FFFFFF;
+
+  --r-sm: 3px;
+  --r-md: 5px;
+  --r-lg: 8px;
+
+  --f-display: 'Fraunces Variable', Georgia, serif;
+  --f-body: 'DM Sans Variable', system-ui, sans-serif;
+  --f-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* shadcn variables still read directly by ui/sonner.jsx and ui/sidebar.jsx */
+  --radius: var(--r-lg);
+  --border: var(--grid);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --sidebar-border: var(--grid);
+  --sidebar-accent: var(--surface-high);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --bg: #0D0F0E;
+  --surface: #161A17;
+  --surface-high: #1E2520;
+  --grid: #2A2E2B;
+  --text: #E8E4DA;
+  --muted: #8A8C7F;
+  --faint: #505550;
+  --accent: #4A7C59;
+  --accent-dim: #2C4D38;
+  --warn: #C97B38;
+  --warn-dim: #6B3E15;
+  --crit: #B84436;
+  --crit-dim: #5C1F18;
+  --catastrophe: #9B6B95;
+  --catastrophe-dim: #3D2438;
+  --ok: #5A8A6A;
+  --ok-dim: #243D2C;
+}
+
+@theme inline {
+  --radius-xs: 2px;
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  /* "Instruments don't have round corners": nothing larger than the card radius */
+  --radius-xl: var(--r-lg);
+  --radius-2xl: var(--r-lg);
+  --radius-3xl: var(--r-lg);
+
+  --font-sans: var(--f-body);
+  --font-serif: var(--f-display);
+  --font-display: var(--f-display);
+  --font-mono: var(--f-mono);
+
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--surface-high);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-high);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--surface-high);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--crit);
+  --color-border: var(--grid);
+  --color-input: var(--grid);
+  --color-ring: var(--accent);
+  --color-chart-1: var(--accent);
+  --color-chart-2: var(--warn);
+  --color-chart-3: var(--ok);
+  --color-chart-4: var(--crit);
+  --color-chart-5: var(--muted);
+  --color-sidebar: var(--surface);
+  --color-sidebar-foreground: var(--text);
+  --color-sidebar-primary: var(--accent);
+  --color-sidebar-primary-foreground: var(--on-accent);
+  --color-sidebar-accent: var(--surface-high);
+  --color-sidebar-accent-foreground: var(--text);
+  --color-sidebar-border: var(--grid);
+  --color-sidebar-ring: var(--accent);
+
+  /* Semantic tokens for new code: text-warn, bg-crit-dim, ... */
+  --color-warn: var(--warn);
+  --color-warn-dim: var(--warn-dim);
+  --color-crit: var(--crit);
+  --color-crit-dim: var(--crit-dim);
+  --color-ok: var(--ok);
+  --color-ok-dim: var(--ok-dim);
+  --color-faint: var(--faint);
+}
+
+/*
+ * Pages still use Tailwind's gray/slate utilities in many places. Re-point both
+ * ramps at the warm neutrals of DESIGN.md so they stop reading as cool
+ * blue-grey SaaS chrome: 950/900/800/700 are bg/surface/surface-high/grid,
+ * 400 is the dark-mode muted text.
+ */
+@theme {
+  --color-gray-50: #F7F4EE;
+  --color-gray-100: #EEE9DF;
+  --color-gray-200: #E0D8C8;
+  --color-gray-300: #C2B9AB;
+  --color-gray-400: #8A8C7F;
+  --color-gray-500: #6B6860;
+  --color-gray-600: #505550;
+  --color-gray-700: #2A2E2B;
+  --color-gray-800: #1E2520;
+  --color-gray-900: #161A17;
+  --color-gray-950: #0D0F0E;
+
+  --color-slate-50: #F7F4EE;
+  --color-slate-100: #EEE9DF;
+  --color-slate-200: #E0D8C8;
+  --color-slate-300: #C2B9AB;
+  --color-slate-400: #8A8C7F;
+  --color-slate-500: #6B6860;
+  --color-slate-600: #505550;
+  --color-slate-700: #2A2E2B;
+  --color-slate-800: #1E2520;
+  --color-slate-900: #161A17;
+  --color-slate-950: #0D0F0E;
 }
 
 @layer base {
@@ -116,158 +166,39 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--f-body);
+  }
+
+  /* Type scale (DESIGN.md). Page-level utilities can still override size. */
+  h1, h2, h3 {
+    font-family: var(--f-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h1 { font-size: 1.75rem; line-height: 2.25rem; }
+  h2 { font-size: 1.25rem; line-height: 1.75rem; }
+  h3 { font-size: 1rem; line-height: 1.5rem; }
+
+  /* Numbers read as instrument readings */
+  .font-mono, code, kbd, samp, pre {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-
-/* AgriSight Custom Styles */
-@layer components {
-  /* Agricultural color scheme */
-  .agri-green {
-    @apply text-green-600 dark:text-green-400;
-  }
-  
-  .agri-green-bg {
-    @apply bg-green-50 dark:bg-green-900/20;
-  }
-  
-  .agri-yellow {
-    @apply text-yellow-600 dark:text-yellow-400;
-  }
-  
-  .agri-yellow-bg {
-    @apply bg-yellow-50 dark:bg-yellow-900/20;
-  }
-  
-  .agri-red {
-    @apply text-red-600 dark:text-red-400;
-  }
-  
-  .agri-red-bg {
-    @apply bg-red-50 dark:bg-red-900/20;
-  }
-  
-  /* Vegetation index color scales */
-  .ndvi-high {
-    @apply bg-green-500 text-white;
-  }
-  
-  .ndvi-medium {
-    @apply bg-yellow-500 text-white;
-  }
-  
-  .ndvi-low {
-    @apply bg-red-500 text-white;
-  }
-  
-  /* Map container styles */
-  .map-container {
-    @apply relative w-full h-full rounded-lg overflow-hidden border border-border;
-  }
-  
-  /* Dashboard card styles */
-  .dashboard-card {
-    @apply bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow;
-  }
-  
-  /* Alert styles */
-  .alert-critical {
-    @apply border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-r-lg;
-  }
-  
-  .alert-warning {
-    @apply border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-r-lg;
-  }
-  
-  .alert-info {
-    @apply border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-r-lg;
-  }
-  
-  /* Loading states */
-  .loading-shimmer {
-    @apply animate-pulse bg-muted rounded;
-  }
-  
-  /* Responsive utilities */
-  .mobile-hidden {
-    @apply hidden md:block;
-  }
-  
-  .mobile-only {
-    @apply block md:hidden;
-  }
-  
-  /* Chart container */
-  .chart-container {
-    @apply w-full h-64 md:h-80 lg:h-96;
-  }
-  
-  /* Status indicators */
-  .status-online {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400;
-  }
-  
-  .status-offline {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400;
-  }
-  
-  .status-processing {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400;
-  }
-}
-
-/* Custom scrollbar */
+/* Thin scrollbar for the sidebar nav */
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: theme(colors.muted.DEFAULT) transparent;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: theme(colors.muted.DEFAULT);
-    border-radius: 3px;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background-color: theme(colors.muted.foreground);
+    scrollbar-color: var(--grid) transparent;
   }
 }
 
-/* Animation utilities */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+/* Respect the OS "reduce motion" setting everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-@keyframes pulse-green {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out;
-}
-
-.animate-pulse-green {
-  animation: pulse-green 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-

@@ -32,7 +32,7 @@ const VerifyEmail = () => {
   }, [key]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
           <div className="flex justify-center mb-4">
@@ -46,14 +46,14 @@ const VerifyEmail = () => {
             {state === 'failed' && 'Verification failed'}
           </CardTitle>
           <CardDescription>
-            {state === 'done' && 'Your account is active. You can now sign in.'}
+            {state === 'done' && 'Your account is active. You can now log in.'}
             {state === 'failed' && message}
           </CardDescription>
         </CardHeader>
         {state !== 'verifying' && (
           <CardContent className="space-y-2">
             <Link to="/login" className="inline-block font-medium text-green-600 hover:underline">
-              Go to sign in
+              Go to log in
             </Link>
             {state === 'failed' && (
               <p className="text-sm text-gray-600 dark:text-gray-400">

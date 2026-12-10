@@ -7,7 +7,7 @@ import { AlertCircle } from 'lucide-react';
  */
 const MutationError = ({ mutation, className = '' }) => {
   if (!mutation?.isError) return null;
-  const message = mutation.error?.message || 'Something went wrong. Please try again.';
+  const message = mutation.error?.message || 'The change could not be saved. Try again.';
   return (
     <div
       role="alert"

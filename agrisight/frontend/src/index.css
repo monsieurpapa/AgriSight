@@ -1,1 +1,6 @@
-@import "tailwindcss";
+/* Self-hosted fonts (DESIGN.md). Bundled rather than loaded from Google Fonts:
+   the site's Content-Security-Policy only allows same-origin fonts and styles,
+   and field users are often on slow or offline-prone connections. */
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/geist-mono";

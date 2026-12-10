@@ -25,7 +25,7 @@ const AdminPerformance = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>API Latency</CardTitle>
+            <CardTitle>API latency</CardTitle>
             <CardDescription>p95 response time</CardDescription>
           </CardHeader>
           <CardContent>
@@ -35,7 +35,7 @@ const AdminPerformance = () => {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Queue Depth</CardTitle>
+            <CardTitle>Queue depth</CardTitle>
             <CardDescription>Background jobs in queue</CardDescription>
           </CardHeader>
           <CardContent>

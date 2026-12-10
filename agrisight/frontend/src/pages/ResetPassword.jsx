@@ -101,11 +101,11 @@ const ResetPassword = () => {
           });
         }, 3000);
       } else {
-        setError(result.error || 'Failed to reset password');
+        setError(result.error || 'Your password could not be changed. The link may have expired: request a new one.');
       }
     } catch (error) {
       console.error('Password reset error:', error);
-      setError('An error occurred. Please try again.');
+      setError('Your password could not be changed. Check your connection and save it again.');
     } finally {
       setIsLoading(false);
     }
@@ -113,7 +113,7 @@ const ResetPassword = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center space-y-4">
@@ -121,7 +121,7 @@ const ResetPassword = () => {
                 <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Password Reset Successful!</h2>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Password reset successful!</h2>
                 <p className="text-gray-600 dark:text-gray-400 mt-2">
                   Your password has been successfully reset. You will be redirected to the login page shortly.
                 </p>
@@ -130,7 +130,7 @@ const ResetPassword = () => {
                 onClick={() => navigate('/login')} 
                 className="w-full"
               >
-                Go to Login
+                Go to login
               </Button>
             </div>
           </CardContent>
@@ -140,14 +140,14 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-4">
             <Satellite className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900 dark:text-white">
-            Reset Your Password
+            Reset your password
           </CardTitle>
           <CardDescription>
             Enter your new password below
@@ -163,7 +163,7 @@ const ResetPassword = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="new_password1">New Password</Label>
+              <Label htmlFor="new_password1">New password</Label>
               <div className="relative">
                 <Input
                   id="new_password1"
@@ -214,7 +214,7 @@ const ResetPassword = () => {
             </div>
 
             <div>
-              <Label htmlFor="new_password2">Confirm New Password</Label>
+              <Label htmlFor="new_password2">Confirm new password</Label>
               <div className="relative">
                 <Input
                   id="new_password2"
@@ -268,7 +268,7 @@ const ResetPassword = () => {
                 to="/login" 
                 className="text-green-600 hover:text-green-500 font-medium"
               >
-                Sign in
+                Log in
               </Link>
             </p>
           </div>

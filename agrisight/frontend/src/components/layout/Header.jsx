@@ -76,7 +76,7 @@ const Header = ({ onMenuToggle, isMobileMenuOpen }) => {
                   AgriSight
                 </h1>
                 <p className="text-xs text-gray-500 dark:text-gray-400 -mt-1">
-                  Agricultural Monitoring
+                  Food security monitoring
                 </p>
               </div>
             </Link>

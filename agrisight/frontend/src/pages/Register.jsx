@@ -113,7 +113,7 @@ const Register = () => {
 
   if (registrationSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -121,10 +121,10 @@ const Register = () => {
                 <CheckCircle className="h-8 w-8 text-white" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold text-green-600">Registration Successful!</CardTitle>
+            <CardTitle className="text-2xl font-bold text-green-600">Registration successful!</CardTitle>
             <CardDescription>
               {authConfig?.email_verification_required === false
-                ? 'Your account is ready. You can sign in now.'
+                ? 'Your account is ready. You can log in now.'
                 : 'Please check your email to verify your account before signing in.'}
             </CardDescription>
           </CardHeader>
@@ -132,7 +132,7 @@ const Register = () => {
           <CardContent className="space-y-4">
             <div className="text-center text-sm text-gray-600">
               <p>{authConfig?.email_verification_required === false ? 'Registered as:' : "We've sent a verification email to:"}</p>
-              <p className="font-medium text-gray-900">{formData.email}</p>
+              <p className="font-medium text-foreground">{formData.email}</p>
             </div>
             
             <div className="text-center">
@@ -140,7 +140,7 @@ const Register = () => {
                 to="/login"
                 className="text-green-600 hover:text-green-500 hover:underline font-medium"
               >
-                Return to Sign In
+                Return to log in
               </Link>
             </div>
           </CardContent>
@@ -149,7 +149,7 @@ const Register = () => {
     );
   }
   return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -157,9 +157,9 @@ const Register = () => {
                 <Satellite className="h-8 w-8 text-white" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold">Create Account</CardTitle>
+            <CardTitle className="text-2xl font-bold">Create account</CardTitle>
             <CardDescription>
-              Join AgriSight to access agricultural monitoring tools
+              Monitor crop stress and conflict across eastern DRC
             </CardDescription>
           </CardHeader>
           
@@ -173,7 +173,7 @@ const Register = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="first_name">First Name</Label>
+                  <Label htmlFor="first_name">First name</Label>
                   <Input
                     id="first_name"
                     name="first_name"
@@ -186,7 +186,7 @@ const Register = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="last_name">Last Name</Label>
+                  <Label htmlFor="last_name">Last name</Label>
                   <Input
                     id="last_name"
                     name="last_name"
@@ -215,7 +215,7 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="user_type">Account Type</Label>
+                <Label htmlFor="user_type">Account type</Label>
                 <select
                   id="user_type"
                   name="user_type"
@@ -225,15 +225,15 @@ const Register = () => {
                   className="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex w-full items-center rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <option value="" disabled>Select account type</option>
-                  <option value="humanitarian">Humanitarian Organization</option>
-                  <option value="cooperative">Agricultural Cooperative</option>
-                  <option value="government">Government Agency</option>
+                  <option value="humanitarian">Humanitarian organization</option>
+                  <option value="cooperative">Agricultural cooperative</option>
+                  <option value="government">Government agency</option>
                   <option value="researcher">Researcher</option>
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone_number">Phone Number (Optional)</Label>
+                <Label htmlFor="phone_number">Phone number (optional)</Label>
                 <Input
                   id="phone_number"
                   name="phone_number"
@@ -288,7 +288,7 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password2">Confirm Password</Label>
+                <Label htmlFor="password2">Confirm password</Label>
                 <div className="relative">
                   <Input
                     id="password2"
@@ -343,18 +343,18 @@ const Register = () => {
                 to="/login"
                 className="text-green-600 hover:text-green-500 hover:underline font-medium"
               >
-                Sign in
+                Log in
               </Link>
             </div>
 
             <div className="text-xs text-gray-500 text-center">
               By creating an account, you agree to our{' '}
               <Link to="/terms" className="text-green-600 hover:underline">
-                Terms of Service
+                Terms of service
               </Link>{' '}
               and{' '}
               <Link to="/privacy" className="text-green-600 hover:underline">
-                Privacy Policy
+                Privacy policy
               </Link>
             </div>
           </CardContent>

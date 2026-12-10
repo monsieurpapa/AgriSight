@@ -71,7 +71,7 @@ const MapView = () => {
         }
       } catch (err) {
         console.error('Failed to fetch map data:', err);
-        setError('Failed to load map data. Please try again.');
+        setError('Map data could not be loaded. Reload the page to try again.');
       } finally {
         setLoading(false);
       }
@@ -152,7 +152,7 @@ const MapView = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive Map</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive map</h1>
             <p className="text-gray-600 dark:text-gray-400">Loading satellite overlays and vegetation indices...</p>
           </div>
         </div>
@@ -171,7 +171,7 @@ const MapView = () => {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive Map</h1>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive map</h1>
             <p className="text-gray-600 dark:text-gray-400">Satellite overlays and vegetation indices</p>
           </div>
         </div>
@@ -181,7 +181,7 @@ const MapView = () => {
               <AlertTriangle className="h-6 w-6 text-red-600" />
               <div>
                 <h3 className="text-lg font-semibold text-red-800 dark:text-red-200">
-                  Error Loading Map
+                  Error loading map
                 </h3>
                 <p className="text-red-600 dark:text-red-300 mt-1">
                   {error}
@@ -206,7 +206,7 @@ const MapView = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive Map</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Interactive map</h1>
           <p className="text-gray-600 dark:text-gray-400">
             {regions.length} regions - {stressEvents.length} stress events - {baseLayer} view
           </p>
@@ -354,7 +354,7 @@ const MapView = () => {
                               <div className="p-3 min-w-[200px]">
                                 <div className="flex items-center gap-2 mb-2">
                                   <AlertTriangle className="h-4 w-4 text-red-500" />
-                                  <h3 className="font-semibold text-gray-900">Stress Event</h3>
+                                  <h3 className="font-semibold text-gray-900">Stress event</h3>
                                 </div>
                                 <div className="space-y-2 text-sm">
                                   <div>
@@ -414,7 +414,7 @@ const MapView = () => {
           {/* Base Layer Selection */}
           <Card>
             <CardHeader>
-              <CardTitle>Base Map</CardTitle>
+              <CardTitle>Base map</CardTitle>
               <CardDescription>Choose your base layer</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -435,7 +435,7 @@ const MapView = () => {
                   className="justify-start"
                 >
                   <Satellite className="h-4 w-4 mr-2" />
-                  Satellite Imagery
+                  Satellite imagery
                 </Button>
                 <Button
                   variant={baseLayer === 'terrain' ? 'default' : 'outline'}
@@ -453,13 +453,13 @@ const MapView = () => {
           {/* Layer Controls */}
           <Card>
             <CardHeader>
-              <CardTitle>Data Layers</CardTitle>
+              <CardTitle>Data layers</CardTitle>
               <CardDescription>Toggle vegetation and event overlays</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Vegetation Indices */}
               <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Vegetation Indices</h4>
+                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Vegetation indices</h4>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm">
@@ -500,7 +500,7 @@ const MapView = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm">
                     <AlertTriangle className="h-4 w-4 text-red-500" />
-                    Stress Events
+                    Stress events
                     <Badge variant="secondary" className="text-xs">
                       {stressEvents.length}
                     </Badge>
@@ -537,26 +537,26 @@ const MapView = () => {
             <CardContent className="space-y-4">
               {/* Stress Event Severity */}
               <div className="space-y-2">
-                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Stress Events</h4>
+                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Stress events</h4>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                    <span>High Severity</span>
+                    <span>High severity</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
-                    <span>Medium Severity</span>
+                    <span>Medium severity</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                    <span>Low Severity</span>
+                    <span>Low severity</span>
                   </div>
                 </div>
               </div>
 
               {/* Region Health */}
               <div className="space-y-2">
-                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Region Health</h4>
+                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Region health</h4>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 border-2 border-green-500 bg-green-100"></div>
@@ -564,18 +564,18 @@ const MapView = () => {
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 border-2 border-yellow-500 bg-yellow-100"></div>
-                    <span>Moderate Stress</span>
+                    <span>Moderate stress</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 border-2 border-red-500 bg-red-100"></div>
-                    <span>High Stress</span>
+                    <span>High stress</span>
                   </div>
                 </div>
               </div>
 
               {/* Vegetation Indices */}
               <div className="space-y-2">
-                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Vegetation Indices</h4>
+                <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Vegetation indices</h4>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-1 bg-green-500"></div>
@@ -597,7 +597,7 @@ const MapView = () => {
           {selectedRegion && (
             <Card>
               <CardHeader>
-                <CardTitle>Selected Region</CardTitle>
+                <CardTitle>Selected region</CardTitle>
                 <CardDescription>Detailed information</CardDescription>
               </CardHeader>
               <CardContent>
@@ -662,7 +662,7 @@ const MapView = () => {
                       </div>
                     ) : (
                       <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                        <p className="text-sm text-gray-500 dark:text-gray-400">No vegetation data available</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">No vegetation data for this territory yet.</p>
                       </div>
                     );
                   })()}

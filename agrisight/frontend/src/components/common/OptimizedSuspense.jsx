@@ -25,13 +25,13 @@ const ErrorFallback = ({ error, retry }) => (
     <Alert variant="destructive" className="max-w-md">
       <AlertCircle className="h-4 w-4" />
       <AlertDescription>
-        <p className="font-semibold mb-2">Failed to load component</p>
-        <p className="text-sm mb-4">{error?.message || 'An error occurred'}</p>
+        <p className="font-semibold mb-2">This section could not be loaded</p>
+        <p className="text-sm mb-4">{error?.message || 'Reload the page to try again.'}</p>
         <button
           onClick={retry}
           className="inline-flex items-center justify-center px-3 py-2 bg-red-600 text-white rounded text-sm hover:bg-red-700"
         >
-          Try Again
+          Try again
         </button>
       </AlertDescription>
     </Alert>

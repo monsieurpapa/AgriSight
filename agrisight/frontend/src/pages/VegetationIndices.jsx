@@ -11,10 +11,10 @@ const sample = [
 const VegetationIndices = () => {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Vegetation Indices</h1>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Vegetation indices</h1>
       <Card>
         <CardHeader>
-          <CardTitle>NDVI / EVI Trends</CardTitle>
+          <CardTitle>NDVI / EVI trends</CardTitle>
           <CardDescription>Aggregated across regions (stub)</CardDescription>
         </CardHeader>
         <CardContent>

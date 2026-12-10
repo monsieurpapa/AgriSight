@@ -35,11 +35,11 @@ const Reports = () => {
   const organizationId = orgData?.id;
 
   const reportTypes = useMemo(() => ([
-    { value: 'stress', label: 'Agricultural Stress' },
-    { value: 'crop_health', label: 'Crop Health' },
-    { value: 'water', label: 'Water Resources' },
-    { value: 'conflict_impact', label: 'Conflict Impact' },
-    { value: 'custom', label: 'Custom Analysis' }
+    { value: 'stress', label: 'Agricultural stress' },
+    { value: 'crop_health', label: 'Crop health' },
+    { value: 'water', label: 'Water resources' },
+    { value: 'conflict_impact', label: 'Conflict impact' },
+    { value: 'custom', label: 'Custom analysis' }
   ]), []);
 
   const createReport = useMutation({
@@ -113,7 +113,7 @@ const Reports = () => {
             <RefreshCcw className="h-4 w-4 mr-2"/>Refresh
           </Button>
           <Button onClick={() => setShowForm((prev) => !prev)}>
-            <Plus className="h-4 w-4 mr-2"/>Generate Report
+            <Plus className="h-4 w-4 mr-2"/>Generate report
           </Button>
         </div>
       </div>
@@ -121,7 +121,7 @@ const Reports = () => {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Generate Report</CardTitle>
+            <CardTitle>Generate report</CardTitle>
             <CardDescription>Define report parameters and generate a new report.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -140,7 +140,7 @@ const Reports = () => {
                 />
               </label>
               <label className="text-sm text-gray-700 dark:text-gray-300">
-                Report Type
+                Report type
                 <select
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
                   value={formData.report_type}
@@ -152,7 +152,7 @@ const Reports = () => {
                 </select>
               </label>
               <label className="text-sm text-gray-700 dark:text-gray-300">
-                Start Date
+                Start date
                 <input
                   type="date"
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
@@ -161,7 +161,7 @@ const Reports = () => {
                 />
               </label>
               <label className="text-sm text-gray-700 dark:text-gray-300">
-                End Date
+                End date
                 <input
                   type="date"
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
@@ -202,14 +202,14 @@ const Reports = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Generated Reports</CardTitle>
+          <CardTitle>Generated reports</CardTitle>
           <CardDescription>List of available reports</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading reports...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load reports.</div>
+            <div className="py-12 text-center text-red-600">Reports could not be loaded. Reload the page to try again.</div>
           ) : data?.results?.length ? (
             <div className="overflow-x-auto">
               <Table>
@@ -248,7 +248,7 @@ const Reports = () => {
               <p className="mt-3 text-gray-900 dark:text-white font-medium">No reports available</p>
               <p className="text-gray-600 dark:text-gray-400">Generate a report to see it listed here.</p>
               <Button className="mt-4" onClick={() => setShowForm(true)}>
-                <Plus className="h-4 w-4 mr-2"/>Generate Report
+                <Plus className="h-4 w-4 mr-2"/>Generate report
               </Button>
             </div>
           )}

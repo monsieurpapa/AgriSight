@@ -8,7 +8,7 @@ const APIError = ({
   error, 
   onRetry, 
   title = "API Error", 
-  description = "An error occurred while communicating with the server.",
+  description = "The server request failed.",
   showRetry = true,
   className = ""
 }) => {
@@ -67,21 +67,21 @@ const APIError = ({
       case 'NETWORK_ERROR':
         return "Unable to connect to the server. Please check your internet connection and try again.";
       case 401:
-        return "Your session has expired. Please log in again to continue.";
+        return "Your session has expired. Log in again to continue.";
       case 403:
         return "You don't have permission to access this resource. Contact your administrator if you believe this is an error.";
       case 404:
         return "The requested resource was not found. It may have been moved or deleted.";
       case 500:
-        return "The server encountered an internal error. Please try again later or contact support.";
+        return "The server hit an error. Try again; if it keeps happening, contact support.";
       case 502:
-        return "The server is temporarily unavailable. Please try again in a few moments.";
+        return "The server did not respond. Try again in a minute.";
       case 503:
-        return "The service is temporarily unavailable due to maintenance. Please try again later.";
+        return "AgriSight is being updated. Try again in a few minutes.";
       case 504:
-        return "The request took too long to process. Please try again.";
+        return "The server took too long to answer. Try again.";
       case 'TIMEOUT':
-        return "The request timed out. Please check your connection and try again.";
+        return "The request timed out. Check your connection and try again.";
       default:
         return message || description;
     }
@@ -94,7 +94,7 @@ const APIError = ({
       actions.push(
         <Button key="retry" onClick={onRetry} className="flex items-center">
           <RefreshCw className="h-4 w-4 mr-2" />
-          Try Again
+          Try again
         </Button>
       );
     }
@@ -108,7 +108,7 @@ const APIError = ({
             onClick={() => window.location.href = '/login'}
             className="flex items-center"
           >
-            Go to Login
+            Go to login
           </Button>
         );
         break;
@@ -122,7 +122,7 @@ const APIError = ({
             className="flex items-center"
           >
             <Wifi className="h-4 w-4 mr-2" />
-            Check Connection
+            Check connection
           </Button>
         );
         break;

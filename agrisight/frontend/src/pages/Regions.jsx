@@ -44,7 +44,7 @@ const Regions = () => {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Regions</h1>
-          <p className="text-gray-600 dark:text-gray-400">Manage agricultural monitoring regions</p>
+          <p className="text-gray-600 dark:text-gray-400">The territories AgriSight monitors</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
@@ -53,14 +53,14 @@ const Regions = () => {
           </Button>
           <Button>
             <Plus className="h-4 w-4 mr-2" />
-            Add Region
+            Add region
           </Button>
         </div>
       </div>
 
       <Card>
         <CardHeader className="gap-2">
-          <CardTitle>All Regions</CardTitle>
+          <CardTitle>All regions</CardTitle>
           <CardDescription>Overview of configured monitoring regions</CardDescription>
         </CardHeader>
         <CardContent>
@@ -71,7 +71,7 @@ const Regions = () => {
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading regions...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load regions.</div>
+            <div className="py-12 text-center text-red-600">Territories could not be loaded. Reload the page to try again.</div>
           ) : regions.length ? (
             <div className="overflow-x-auto">
               <Table>
@@ -115,9 +115,9 @@ const Regions = () => {
               <div className="mx-auto w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
                 <MapPin className="h-6 w-6 text-gray-400" />
               </div>
-              <p className="mt-3 text-gray-900 dark:text-white font-medium">No regions found</p>
-              <p className="text-gray-600 dark:text-gray-400">Create your first monitoring region to get started.</p>
-              <Button className="mt-4"><Plus className="h-4 w-4 mr-2" />Add Region</Button>
+              <p className="mt-3 text-gray-900 dark:text-white font-medium">No territories yet</p>
+              <p className="text-gray-600 dark:text-gray-400">Add a territory to start monitoring it.</p>
+              <Button className="mt-4"><Plus className="h-4 w-4 mr-2" />Add region</Button>
             </div>
           )}
         </CardContent>

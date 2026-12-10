@@ -173,7 +173,8 @@ Do not deviate without explicit user approval.
 In QA mode, flag any code that doesn't match `DESIGN.md`.
 
 Key rules to enforce automatically:
-- Never use `#8b5cf6`, `#7c3aed`, or `#8884d8` — replace with amber `#d29922` for conflict data
-- Never use Inter, Roboto, Arial, or Open Sans as primary font — use Plus Jakarta Sans / DM Sans / JetBrains Mono
-- All numeric data values (NDVI, event counts, IPC scores, timestamps) must use `font-family: var(--font-mono)`
+- Never use `#8b5cf6`, `#7c3aed`, or `#8884d8` — use the warn token (`--warn`, `#C97B38` dark / `#8F4E12` light; Tailwind `text-warn`) for conflict data
+- Never use Inter, Roboto, Arial, or Open Sans as primary font — use Fraunces (display, `font-display`) / DM Sans (body, default) / Geist Mono (data, `font-mono`). Fonts are self-hosted via `@fontsource-variable/*` in `src/index.css`; the CSP blocks Google Fonts
+- All numeric data values (NDVI, event counts, IPC scores, timestamps) must use `font-mono` (tabular figures are applied automatically); stat-card headline values may use `font-display tabular-nums` per DESIGN.md
+- Tokens live in `src/App.css`: DESIGN.md variables, shadcn colour utilities mapped onto them, and Tailwind's `gray`/`slate` ramps re-pointed at the warm neutrals. Dark is the default theme (`main.jsx`)
 - IPC phase colors are semantic constants — never modify them for aesthetic reasons

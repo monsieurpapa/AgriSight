@@ -74,7 +74,7 @@ const Organizations = () => {
             <RefreshCcw className="h-4 w-4 mr-2"/>Refresh
           </Button>
           <Button onClick={() => setShowForm((prev) => !prev)}>
-            <Plus className="h-4 w-4 mr-2"/>Add Organization
+            <Plus className="h-4 w-4 mr-2"/>Add organization
           </Button>
         </div>
       </div>
@@ -82,7 +82,7 @@ const Organizations = () => {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Create Organization</CardTitle>
+            <CardTitle>Create organization</CardTitle>
             <CardDescription>Register a new tenant organization</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -107,7 +107,7 @@ const Organizations = () => {
                 </select>
               </label>
               <label className="text-sm text-gray-700 dark:text-gray-300">
-                Subscription Plan
+                Subscription plan
                 <select
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
                   value={formData.subscription_plan}
@@ -146,14 +146,14 @@ const Organizations = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>All Organizations</CardTitle>
+          <CardTitle>All organizations</CardTitle>
           <CardDescription>Multi-tenant setup</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load.</div>
+            <div className="py-12 text-center text-red-600">Organisations could not be loaded. Reload the page to try again.</div>
           ) : data?.results?.length ? (
             <div className="overflow-x-auto">
               <Table>
