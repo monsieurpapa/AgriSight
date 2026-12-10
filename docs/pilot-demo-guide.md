@@ -1,6 +1,6 @@
 # AgriSight pilot demo guide
 
-**Live demo:** https://agrisight-demo.up.railway.app (Railway, `europe-west4`; auto-deploys from `main`)
+**Live demo:** https://agrisight.up.railway.app (Railway, `europe-west4`; auto-deploys from `main`)
 
 ## Demo accounts
 
@@ -50,7 +50,7 @@ For a real pilot, set `DEMO_MODE=False` and `DEMO_SEED=false` to remove the bann
 
 - **Services:** `web` (Django and the built React app on one origin, uvicorn), `worker` (Celery), `PostGIS`, `Redis`.
 - **Start-up:** `web` runs migrations, then `seed_demo` (idempotent; it loads the OCHA boundaries if they are missing), then uvicorn on `$PORT`. The health check is `/health/`.
-- **Hostname:** `ALLOWED_HOSTS`, `FRONTEND_URL`, `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS` are pinned to `agrisight-demo.up.railway.app`. If the domain changes, update all four (and `FRONTEND_URL` on `worker`).
+- **Hostname:** `ALLOWED_HOSTS`, `FRONTEND_URL`, `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS` are pinned to `agrisight.up.railway.app`. If the domain changes, update all four (and `FRONTEND_URL` on `worker`).
 - **CI:** GitHub Actions runs the backend suite on PostGIS and Redis, checks for missing migrations, and runs vitest and the production build on every PR.
 
 ## Known gaps before a production pilot
