@@ -109,7 +109,7 @@ const Login = () => {
   const isFormValid = formData.email && formData.password;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -119,7 +119,7 @@ const Login = () => {
           </div>
           <CardTitle className="text-2xl font-bold">Welcome to AgriSight</CardTitle>
           <CardDescription>
-            Sign in to access your agricultural monitoring dashboard
+            Log in to see crop stress and conflict across your territories
           </CardDescription>
         </CardHeader>
         
@@ -192,10 +192,10 @@ const Login = () => {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in...
+                  Logging in…
                 </>
               ) : (
-                'Sign In'
+                'Log in'
               )}
             </Button>
             {authConfig?.email_verification_required !== false && (
@@ -213,7 +213,7 @@ const Login = () => {
                 <div className="absolute inset-0 flex items-center">
                   <Separator className="w-full" />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
+                <div className="relative flex justify-center text-xs">
                   <span className="bg-background px-2 text-muted-foreground">
                     Or continue with
                   </span>
@@ -299,7 +299,7 @@ const Login = () => {
               to="/register"
               className="text-green-600 hover:text-green-500 hover:underline font-medium"
             >
-              Sign up
+              Create account
             </Link>
           </div>
         </CardContent>

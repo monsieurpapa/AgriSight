@@ -25,7 +25,7 @@ const PublicDemo = () => {
         const json = await resp.json();
         setNdviData(json);
       } catch (e) {
-        setError('Failed to load demo data');
+        setError('The demo data could not be loaded. Reload the page to try again.');
       }
     };
     load();
@@ -37,10 +37,10 @@ const PublicDemo = () => {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">AgriSight Demo</h1>
+          <h1 className="text-2xl font-semibold">AgriSight demo</h1>
           <div className="flex gap-2">
             <Link to="/login"><Button variant="outline">Log in</Button></Link>
-            <Link to="/register"><Button>Get started</Button></Link>
+            <Link to="/register"><Button>Create account</Button></Link>
           </div>
         </div>
 
@@ -62,7 +62,7 @@ const PublicDemo = () => {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Illustrative only. Sign in to explore real-time charts.</p>
+              <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Illustrative only. Log in to explore real-time charts.</p>
               {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
             </CardContent>
           </Card>

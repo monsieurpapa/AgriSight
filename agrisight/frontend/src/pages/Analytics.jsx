@@ -107,7 +107,7 @@ const Analytics = () => {
         setInsights(generatedInsights);
       } catch (err) {
         console.error('Failed to fetch analytics data:', err);
-        setError('Failed to load analytics data. Please try again.');
+        setError('Analytics could not be loaded. Reload the page to try again.');
       } finally {
         setLoading(false);
       }
@@ -163,7 +163,7 @@ const Analytics = () => {
       if (highSeverityEvents > totalEvents * 0.3) {
         insights.push({
           type: 'warning',
-          title: 'High Severity Alert',
+          title: 'High severity alert',
           description: `${highSeverityEvents} high-severity stress events detected (${Math.round(highSeverityEvents/totalEvents*100)}% of total)`,
           icon: AlertTriangle,
           action: 'Review high-priority regions'
@@ -173,7 +173,7 @@ const Analytics = () => {
       if ((stressData.events_by_type?.water || 0) > (stressData.events_by_type?.disease || 0)) {
         insights.push({
           type: 'info',
-          title: 'Water Stress Dominance',
+          title: 'Water stress dominance',
           description: 'Water stress events are more prevalent than disease events in the selected period',
           icon: TrendingDown,
           action: 'Monitor water resources'
@@ -184,7 +184,7 @@ const Analytics = () => {
     if (conflictData && conflictData.total_events > 0) {
       insights.push({
         type: 'alert',
-        title: 'Conflict Activity',
+        title: 'Conflict activity',
         description: `${conflictData.total_events} conflict events reported, potentially affecting agricultural activities`,
         icon: Activity,
         action: 'Assess security implications'
@@ -199,7 +199,7 @@ const Analytics = () => {
       if (change < -0.1) {
         insights.push({
           type: 'warning',
-          title: 'Vegetation Decline',
+          title: 'Vegetation decline',
           description: `Significant decrease in vegetation health detected (${(change * 100).toFixed(1)}% change)`,
           icon: TrendingDown,
           action: 'Investigate causes'
@@ -207,7 +207,7 @@ const Analytics = () => {
       } else if (change > 0.1) {
         insights.push({
           type: 'success',
-          title: 'Vegetation Recovery',
+          title: 'Vegetation recovery',
           description: `Improvement in vegetation health detected (${(change * 100).toFixed(1)}% change)`,
           icon: TrendingUp,
           action: 'Monitor continued recovery'
@@ -226,26 +226,26 @@ const Analytics = () => {
     name: type.charAt(0).toUpperCase() + type.slice(1),
     value: count,
     color: type === 'water' ? '#3b82f6' : 
-           type === 'disease' ? '#ef4444' : 
+           type === 'disease' ? '#B84436' : 
            type === 'nutrient' ? '#f59e0b' : 
-           type === 'conflict' ? '#8b5cf6' : '#10b981'
+           type === 'conflict' ? '#C97B38' : '#4A7C59'
   })) : [];
 
   // Process stress events by severity for bar chart
   const stressEventsBySeverity = stressSummary ? Object.entries(normalizeSeverityCounts(stressSummary.events_by_severity)).map(([severity, count]) => ({
     severity: severity.charAt(0).toUpperCase() + severity.slice(1),
     count: count,
-    color: severity === 'high' ? '#ef4444' : 
-           severity === 'medium' ? '#f59e0b' : '#10b981'
+    color: severity === 'high' ? '#B84436' : 
+           severity === 'medium' ? '#C97B38' : '#5A8A6A'
   })) : [];
 
   // Process conflict events by type
   const conflictEventsByType = conflictSummary ? Object.entries(conflictSummary.events_by_type || {}).map(([type, count]) => ({
     name: type.charAt(0).toUpperCase() + type.slice(1),
     value: count,
-    color: type === 'armed_conflict' ? '#ef4444' : 
-           type === 'civil_unrest' ? '#f59e0b' : 
-           type === 'displacement' ? '#8b5cf6' : '#6b7280'
+    color: type === 'armed_conflict' ? '#B84436' : 
+           type === 'civil_unrest' ? '#C97B38' : 
+           type === 'displacement' ? '#8A8C7F' : '#505550'
   })) : [];
 
   if (loading) {
@@ -278,7 +278,7 @@ const Analytics = () => {
               <AlertTriangle className="h-6 w-6 text-red-600" />
               <div>
                 <h3 className="text-lg font-semibold text-red-800 dark:text-red-200">
-                  Error Loading Analytics
+                  Error loading analytics
                 </h3>
                 <p className="text-red-600 dark:text-red-300 mt-1">
                   {error}
@@ -304,7 +304,7 @@ const Analytics = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Analytics</h1>
-          <p className="text-gray-600 dark:text-gray-400">Agricultural monitoring insights and trends</p>
+          <p className="text-gray-600 dark:text-gray-400">Crop stress, conflict and vegetation trends by territory</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm">
@@ -325,7 +325,7 @@ const Analytics = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Total Stress Events
+                  Total stress events
                 </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white">
                   {stressSummary?.total_events || 0}
@@ -334,9 +334,6 @@ const Analytics = () => {
                   Last {selectedTimeRange} days
                 </p>
               </div>
-              <div className="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -346,7 +343,7 @@ const Analytics = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Total Conflict Events
+                  Total conflict events
                 </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white">
                   {conflictSummary?.total_events || 0}
@@ -355,9 +352,6 @@ const Analytics = () => {
                   Last {selectedTimeRange} days
                 </p>
               </div>
-              <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/20 rounded-lg flex items-center justify-center">
-                <Activity className="h-6 w-6 text-orange-600 dark:text-orange-400" />
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -367,7 +361,7 @@ const Analytics = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Affected Area
+                  Affected area
                 </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white">
                   {stressSummary?.total_affected_area ? (stressSummary.total_affected_area / 100).toFixed(1) : 0}
@@ -376,9 +370,6 @@ const Analytics = () => {
                   km²
                 </p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                <BarChart3 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -388,7 +379,7 @@ const Analytics = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Monitored Regions
+                  Monitored regions
                 </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white">
                   {regions.length}
@@ -396,9 +387,6 @@ const Analytics = () => {
                 <p className="text-sm text-green-600 dark:text-green-400 mt-1">
                   Active monitoring
                 </p>
-              </div>
-              <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
               </div>
             </div>
           </CardContent>
@@ -410,9 +398,8 @@ const Analytics = () => {
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Analysis Filters</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Customize your analysis parameters</p>
-            </div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Analysis filters</h3>
+                          </div>
             <div className="flex gap-4">
               <div className="flex gap-2">
                 {['7', '30', '90', '365'].map((days) => (
@@ -422,7 +409,7 @@ const Analytics = () => {
                     size="sm"
                     onClick={() => setSelectedTimeRange(days)}
                   >
-                    {days === '365' ? '1 Year' : `${days} Days`}
+                    {days === '365' ? '1 year' : `${days} days`}
                   </Button>
                 ))}
               </div>
@@ -431,7 +418,7 @@ const Analytics = () => {
                   <SelectValue placeholder="Select region" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Regions</SelectItem>
+                  <SelectItem value="all">All regions</SelectItem>
                   {regions.map((region) => (
                     <SelectItem key={region.id} value={region.id}>
                       {region.name}
@@ -450,7 +437,7 @@ const Analytics = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Brain className="h-5 w-5 text-blue-600" />
-              AI Insights
+              AI insights
             </CardTitle>
             <CardDescription>Automated analysis and recommendations</CardDescription>
           </CardHeader>
@@ -499,8 +486,8 @@ const Analytics = () => {
       {/* Analytics Tabs */}
       <Tabs defaultValue="stress" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="stress">Stress Events</TabsTrigger>
-          <TabsTrigger value="conflict">Conflict Events</TabsTrigger>
+          <TabsTrigger value="stress">Stress events</TabsTrigger>
+          <TabsTrigger value="conflict">Conflict events</TabsTrigger>
           <TabsTrigger value="trends">Trends</TabsTrigger>
           <TabsTrigger value="correlation">Correlation</TabsTrigger>
         </TabsList>
@@ -510,7 +497,7 @@ const Analytics = () => {
             {/* Stress Events by Type */}
             <Card>
               <CardHeader>
-                <CardTitle>Stress Events by Type</CardTitle>
+                <CardTitle>Stress events by type</CardTitle>
                 <CardDescription>Distribution of agricultural stress events</CardDescription>
               </CardHeader>
               <CardContent>
@@ -553,7 +540,7 @@ const Analytics = () => {
             {/* Stress Events by Severity */}
             <Card>
               <CardHeader>
-                <CardTitle>Stress Events by Severity</CardTitle>
+                <CardTitle>Stress events by severity</CardTitle>
                 <CardDescription>Severity distribution of stress events</CardDescription>
               </CardHeader>
               <CardContent>
@@ -564,7 +551,7 @@ const Analytics = () => {
                       <XAxis dataKey="severity" />
                       <YAxis />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#8884d8" />
+                      <Bar dataKey="count" fill="#4A7C59" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -575,14 +562,14 @@ const Analytics = () => {
           {/* Recent Stress Events */}
           <Card>
             <CardHeader>
-              <CardTitle>Recent Stress Events</CardTitle>
+              <CardTitle>Recent stress events</CardTitle>
               <CardDescription>Latest agricultural stress detections</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {recentStressEvents.length === 0 && (
                   <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                    No recent stress events found
+                    No crop stress in the last {selectedTimeRange} days. Choose a longer period to see earlier events.
                   </p>
                 )}
                 {recentStressEvents.map((event) => {
@@ -628,7 +615,7 @@ const Analytics = () => {
             {/* Conflict Events by Type */}
             <Card>
               <CardHeader>
-                <CardTitle>Conflict Events by Type</CardTitle>
+                <CardTitle>Conflict events by type</CardTitle>
                 <CardDescription>Distribution of conflict events</CardDescription>
               </CardHeader>
               <CardContent>
@@ -671,7 +658,7 @@ const Analytics = () => {
             {/* Conflict Events by Intensity */}
             <Card>
               <CardHeader>
-                <CardTitle>Conflict Events by Intensity</CardTitle>
+                <CardTitle>Conflict events by intensity</CardTitle>
                 <CardDescription>Intensity distribution of conflict events</CardDescription>
               </CardHeader>
               <CardContent>
@@ -685,7 +672,7 @@ const Analytics = () => {
                       <XAxis dataKey="intensity" />
                       <YAxis />
                       <Tooltip />
-                      <Bar dataKey="count" fill="#8884d8" />
+                      <Bar dataKey="count" fill="#C97B38" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -696,14 +683,14 @@ const Analytics = () => {
           {/* Recent Conflict Events */}
           <Card>
             <CardHeader>
-              <CardTitle>Recent Conflict Events</CardTitle>
+              <CardTitle>Recent conflict events</CardTitle>
               <CardDescription>Latest conflict event reports</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {recentConflictEvents.length === 0 && (
                   <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                    No recent conflict events found
+                    No conflict events in the last {selectedTimeRange} days. Choose a longer period to see earlier events.
                   </p>
                 )}
                 {recentConflictEvents.map((event) => (
@@ -737,7 +724,7 @@ const Analytics = () => {
         <TabsContent value="trends" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Vegetation Trends</CardTitle>
+              <CardTitle>Vegetation trends</CardTitle>
               <CardDescription>Vegetation index trends over time</CardDescription>
             </CardHeader>
             <CardContent>
@@ -782,7 +769,7 @@ const Analytics = () => {
                   <div className="flex items-center justify-center h-full text-gray-500">
                     <div className="text-center">
                       <TrendingUp className="h-8 w-8 mx-auto mb-2" />
-                      <p>No trend data available</p>
+                      <p>No vegetation trend yet. Trends appear once a territory has two or more processed scenes.</p>
                     </div>
                   </div>
                 )}
@@ -798,7 +785,7 @@ const Analytics = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Target className="h-5 w-5" />
-                  Correlation Analysis
+                  Correlation analysis
                 </CardTitle>
                 <CardDescription>Relationships between different data types</CardDescription>
               </CardHeader>
@@ -845,7 +832,7 @@ const Analytics = () => {
                   ) : (
                     <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                       <Target className="h-8 w-8 mx-auto mb-2" />
-                      <p>No correlation data available</p>
+                      <p>No correlation yet. It needs both vegetation and conflict data for the same territories.</p>
                     </div>
                   )}
                 </div>
@@ -857,7 +844,7 @@ const Analytics = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Zap className="h-5 w-5" />
-                  Predictive Insights
+                  Predictive insights
                 </CardTitle>
                 <CardDescription>AI-powered predictions and recommendations</CardDescription>
               </CardHeader>
@@ -868,14 +855,14 @@ const Analytics = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <TrendingUp className="h-4 w-4 text-blue-600" />
                         <h4 className="font-medium text-blue-900 dark:text-blue-100">
-                          Risk Assessment
+                          Risk assessment
                         </h4>
                       </div>
                       <p className="text-sm text-blue-700 dark:text-blue-300 mb-2">
                         Based on current trends, there's a {Math.min(85, (stressSummary.total_events || 0) * 10)}% probability of increased stress events in the next 30 days.
                       </p>
                       <Button variant="outline" size="sm" className="text-blue-600 border-blue-300">
-                        View Risk Map
+                        View risk map
                       </Button>
                     </div>
                   )}
@@ -885,14 +872,14 @@ const Analytics = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <Brain className="h-4 w-4 text-green-600" />
                         <h4 className="font-medium text-green-900 dark:text-green-100">
-                          Seasonal Pattern
+                          Seasonal pattern
                         </h4>
                       </div>
                       <p className="text-sm text-green-700 dark:text-green-300 mb-2">
                         Vegetation health typically improves by 15-20% during this season. Current trends suggest normal seasonal patterns.
                       </p>
                       <Button variant="outline" size="sm" className="text-green-600 border-green-300">
-                        View Seasonal Data
+                        View seasonal data
                       </Button>
                     </div>
                   )}
@@ -902,14 +889,14 @@ const Analytics = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <AlertTriangle className="h-4 w-4 text-orange-600" />
                         <h4 className="font-medium text-orange-900 dark:text-orange-100">
-                          Security Impact
+                          Security impact
                         </h4>
                       </div>
                       <p className="text-sm text-orange-700 dark:text-orange-300 mb-2">
                         Conflict events may impact agricultural activities. Consider implementing additional security measures.
                       </p>
                       <Button variant="outline" size="sm" className="text-orange-600 border-orange-300">
-                        Security Recommendations
+                        Security recommendations
                       </Button>
                     </div>
                   )}
@@ -923,7 +910,7 @@ const Analytics = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Eye className="h-5 w-5" />
-                Recommended Actions
+                Recommended actions
               </CardTitle>
               <CardDescription>Based on current analysis and correlations</CardDescription>
             </CardHeader>
@@ -932,20 +919,20 @@ const Analytics = () => {
                 <div className="p-4 border rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-red-500"></div>
-                    <h4 className="font-medium text-gray-900 dark:text-white">High Priority</h4>
+                    <h4 className="font-medium text-gray-900 dark:text-white">High priority</h4>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                     Investigate high-severity stress events in affected regions
                   </p>
                   <Button variant="outline" size="sm" className="w-full">
-                    Take Action
+                    Take action
                   </Button>
                 </div>
                 
                 <div className="p-4 border rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-                    <h4 className="font-medium text-gray-900 dark:text-white">Medium Priority</h4>
+                    <h4 className="font-medium text-gray-900 dark:text-white">Medium priority</h4>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                     Monitor vegetation trends and prepare for seasonal changes
@@ -958,7 +945,7 @@ const Analytics = () => {
                 <div className="p-4 border rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                    <h4 className="font-medium text-gray-900 dark:text-white">Low Priority</h4>
+                    <h4 className="font-medium text-gray-900 dark:text-white">Low priority</h4>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                     Review and update monitoring parameters for better accuracy

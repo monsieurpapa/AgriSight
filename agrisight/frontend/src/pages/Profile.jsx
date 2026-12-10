@@ -110,7 +110,7 @@ const Profile = () => {
         {!isEditing && (
           <Button onClick={() => setIsEditing(true)} variant="outline" size="sm">
             <Edit3 className="w-4 h-4 mr-2" />
-            Edit Profile
+            Edit profile
           </Button>
         )}
       </div>
@@ -133,7 +133,7 @@ const Profile = () => {
           <CardHeader>
             <CardTitle className="flex items-center">
               <User className="w-5 h-5 mr-2" />
-              Personal Information
+              Personal information
             </CardTitle>
             <CardDescription>Your personal details and contact information</CardDescription>
           </CardHeader>
@@ -142,7 +142,7 @@ const Profile = () => {
               <>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="first_name">First Name</Label>
+                    <Label htmlFor="first_name">First name</Label>
                     <Input
                       id="first_name"
                       name="first_name"
@@ -151,7 +151,7 @@ const Profile = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="last_name">Last Name</Label>
+                    <Label htmlFor="last_name">Last name</Label>
                     <Input
                       id="last_name"
                       name="last_name"
@@ -161,7 +161,7 @@ const Profile = () => {
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="phone_number">Phone Number</Label>
+                  <Label htmlFor="phone_number">Phone number</Label>
                   <Input
                     id="phone_number"
                     name="phone_number"
@@ -173,7 +173,7 @@ const Profile = () => {
                 <div className="flex gap-2">
                   <Button onClick={handleSave} size="sm">
                     <Save className="w-4 h-4 mr-2" />
-                    Save Changes
+                    Save changes
                   </Button>
                   <Button onClick={handleCancel} variant="outline" size="sm">
                     <X className="w-4 h-4 mr-2" />
@@ -208,7 +208,7 @@ const Profile = () => {
           <CardHeader>
             <CardTitle className="flex items-center">
               <Shield className="w-5 h-5 mr-2" />
-              Account Information
+              Account information
             </CardTitle>
             <CardDescription>Your account status and role information</CardDescription>
           </CardHeader>
@@ -251,7 +251,7 @@ const Profile = () => {
           {isChangingPassword ? (
             <div className="space-y-4">
               <div>
-                <Label htmlFor="old_password">Current Password</Label>
+                <Label htmlFor="old_password">Current password</Label>
                 <Input
                   id="old_password"
                   name="old_password"
@@ -261,7 +261,7 @@ const Profile = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="new_password1">New Password</Label>
+                <Label htmlFor="new_password1">New password</Label>
                 <Input
                   id="new_password1"
                   name="new_password1"
@@ -271,7 +271,7 @@ const Profile = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="new_password2">Confirm New Password</Label>
+                <Label htmlFor="new_password2">Confirm new password</Label>
                 <Input
                   id="new_password2"
                   name="new_password2"
@@ -283,7 +283,7 @@ const Profile = () => {
               <div className="flex gap-2">
                 <Button onClick={handlePasswordSave} size="sm">
                   <Save className="w-4 h-4 mr-2" />
-                  Change Password
+                  Change password
                 </Button>
                 <Button onClick={handlePasswordCancel} variant="outline" size="sm">
                   <X className="w-4 h-4 mr-2" />
@@ -293,7 +293,7 @@ const Profile = () => {
             </div>
           ) : (
             <Button onClick={() => setIsChangingPassword(true)} variant="outline">
-              Change Password
+              Change password
             </Button>
           )}
         </CardContent>

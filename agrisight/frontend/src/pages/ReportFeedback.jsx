@@ -39,11 +39,11 @@ export default function ReportFeedback() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-8 pb-8 text-center">
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Thank you!</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-2">Thank you!</h2>
             <p className="text-gray-500 text-sm">
               Your feedback helps calibrate AgriSight's conflict-awareness model.
               We'll incorporate it before the next report cycle.
@@ -55,19 +55,19 @@ export default function ReportFeedback() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="max-w-lg w-full">
         <CardHeader>
-          <CardTitle>Rate this Report</CardTitle>
+          <CardTitle>Rate this report</CardTitle>
           <p className="text-sm text-gray-500">
-            AgriSight — conflict-aware food security report feedback. Takes 60 seconds.
+            Tell us whether this report was useful. It takes about a minute.
           </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Accuracy rating */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 How accurate was the district risk classification? *
               </label>
               <div className="flex gap-2">
@@ -91,7 +91,7 @@ export default function ReportFeedback() {
 
             {/* Missing data */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-foreground mb-1">
                 What data was missing or wrong? (optional)
               </label>
               <textarea
@@ -105,7 +105,7 @@ export default function ReportFeedback() {
 
             {/* Would use again */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Would you use this report in your work?
               </label>
               <div className="flex gap-3">
@@ -130,7 +130,7 @@ export default function ReportFeedback() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded px-3 py-2">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0" />
                 {error}
               </div>

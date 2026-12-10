@@ -33,13 +33,13 @@ class ErrorBoundary extends React.Component {
           <Card className="max-w-md w-full shadow-lg border-red-100">
             <CardHeader>
               <div className="flex justify-center mb-4">
-                <div className="p-3 bg-red-100 rounded-full">
+                <div className="p-3 bg-destructive/10 rounded-full">
                   <AlertTriangle className="h-10 w-10 text-red-600" />
                 </div>
               </div>
-              <CardTitle className="text-2xl font-bold text-gray-900">Something went wrong</CardTitle>
+              <CardTitle className="text-2xl font-bold text-foreground">This page stopped working</CardTitle>
               <CardDescription className="text-gray-600">
-                An unexpected error occurred in this part of the application.
+                An error stopped this part of AgriSight from loading. Reload the page to try again.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -49,7 +49,7 @@ class ErrorBoundary extends React.Component {
                   className="w-full flex items-center justify-center gap-2"
                 >
                   <RefreshCcw className="h-4 w-4" />
-                  Reload Page
+                  Reload page
                 </Button>
                 <Button
                   variant="outline"
@@ -57,12 +57,12 @@ class ErrorBoundary extends React.Component {
                   className="w-full flex items-center justify-center gap-2"
                 >
                   <Home className="h-4 w-4" />
-                  Return to Dashboard
+                  Return to dashboard
                 </Button>
               </div>
               {process.env.NODE_ENV === 'development' && this.state.error && (
-                <details className="text-left mt-4 text-xs font-mono bg-gray-50 p-3 rounded overflow-auto max-h-40">
-                  <summary className="cursor-pointer text-gray-700 font-semibold mb-2">Error Details</summary>
+                <details className="text-left mt-4 text-xs font-mono bg-muted p-3 rounded overflow-auto max-h-40">
+                  <summary className="cursor-pointer text-muted-foreground font-semibold mb-2">Error details</summary>
                   <pre className="text-red-600">{this.state.error.toString()}</pre>
                   <pre className="text-gray-500">{this.state.errorInfo.componentStack}</pre>
                 </details>

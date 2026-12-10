@@ -48,7 +48,7 @@ const StressEvents = () => {
         setEvents(normalized);
       } catch (err) {
         console.error('Failed to fetch stress events:', err);
-        setError('Failed to load stress events.');
+        setError('Stress events could not be loaded. Reload the page to try again.');
       } finally {
         setLoading(false);
       }
@@ -61,7 +61,7 @@ const StressEvents = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Stress Events</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Stress events</h1>
           <p className="text-gray-600 dark:text-gray-400">Latest agricultural stress detections</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
@@ -70,7 +70,7 @@ const StressEvents = () => {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Recent Events</CardTitle>
+          <CardTitle>Recent events</CardTitle>
           <CardDescription>Detected anomalies</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -102,7 +102,7 @@ const StressEvents = () => {
             ))
           ) : (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">
-              No stress events found
+              No crop stress recorded. Events appear here when a territory's vegetation falls well below its usual range.
             </div>
           )}
         </CardContent>

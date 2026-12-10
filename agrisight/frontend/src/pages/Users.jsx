@@ -78,7 +78,7 @@ const Users = () => {
             <RefreshCcw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`}/>Refresh
           </Button>
           <Button onClick={() => setShowForm((prev) => !prev)}>
-            <Plus className="h-4 w-4 mr-2"/>Add User
+            <Plus className="h-4 w-4 mr-2"/>Add user
           </Button>
         </div>
       </div>
@@ -86,7 +86,7 @@ const Users = () => {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Create User</CardTitle>
+            <CardTitle>Create user</CardTitle>
             <CardDescription>Invite a user with role and organization scope</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -170,7 +170,7 @@ const Users = () => {
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading users...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load users.</div>
+            <div className="py-12 text-center text-red-600">Users could not be loaded. Reload the page to try again.</div>
           ) : data?.results?.length ? (
             <div className="overflow-x-auto">
               <Table>
@@ -198,7 +198,7 @@ const Users = () => {
               </Table>
             </div>
           ) : (
-            <div className="py-12 text-center text-gray-600 dark:text-gray-400">No users found.</div>
+            <div className="py-12 text-center text-gray-600 dark:text-gray-400">No users yet. Use Add user to invite the first one.</div>
           )}
         </CardContent>
       </Card>

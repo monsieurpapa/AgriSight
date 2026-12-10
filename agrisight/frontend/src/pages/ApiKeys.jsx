@@ -67,7 +67,7 @@ const ApiKeys = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">API Keys</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">API keys</h1>
           <p className="text-gray-600 dark:text-gray-400">Manage API keys and access tokens</p>
         </div>
         <div className="flex gap-2">
@@ -75,7 +75,7 @@ const ApiKeys = () => {
             <RefreshCcw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`}/>Refresh
           </Button>
           <Button onClick={() => setShowForm((prev) => !prev)}>
-            <Plus className="h-4 w-4 mr-2"/>New Key
+            <Plus className="h-4 w-4 mr-2"/>New key
           </Button>
         </div>
       </div>
@@ -83,7 +83,7 @@ const ApiKeys = () => {
       {newKey && (
         <Card className="border-green-200 bg-green-50 dark:bg-green-900/10">
           <CardHeader>
-            <CardTitle>New API Key</CardTitle>
+            <CardTitle>New API key</CardTitle>
             <CardDescription>This key is only shown once. Store it securely.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -100,7 +100,7 @@ const ApiKeys = () => {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>Create API Key</CardTitle>
+            <CardTitle>Create API key</CardTitle>
             <CardDescription>Define key name, expiration, and scope.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -117,14 +117,14 @@ const ApiKeys = () => {
                   value={formData.organization}
                   onChange={(event) => setFormData((prev) => ({ ...prev, organization: event.target.value }))}
                 >
-                  <option value="">Current Organization</option>
+                  <option value="">Current organization</option>
                   {organizations.map((org) => (
                     <option key={org.id} value={org.id}>{org.name}</option>
                   ))}
                 </select>
               </label>
               <label className="text-sm text-gray-700 dark:text-gray-300">
-                Expiration Date
+                Expiration date
                 <input
                   type="date"
                   className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
@@ -148,14 +148,14 @@ const ApiKeys = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Active Keys</CardTitle>
+          <CardTitle>Active keys</CardTitle>
           <CardDescription>Keys scoped to your organization(s)</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading keys...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load keys.</div>
+            <div className="py-12 text-center text-red-600">API keys could not be loaded. Reload the page to try again.</div>
           ) : data?.results?.length ? (
             data.results.map((key) => (
               <div key={key.id} className="p-4 rounded-lg bg-gray-50 dark:bg-gray-800 flex items-center justify-between">

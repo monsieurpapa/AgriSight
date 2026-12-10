@@ -139,7 +139,7 @@ const Exports = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Export Filters</CardTitle>
+          <CardTitle>Export filters</CardTitle>
           <CardDescription>Choose the region and index type for export</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -150,14 +150,14 @@ const Exports = () => {
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
             >
-              <option value="all">All Regions</option>
+              <option value="all">All regions</option>
               {regionOptions.map((region) => (
                 <option key={region.id} value={region.id}>{region.name}</option>
               ))}
             </select>
           </label>
           <label className="text-sm text-gray-700 dark:text-gray-300">
-            Vegetation Index
+            Vegetation index
             <select
               className="mt-1 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
               value={selectedIndexType}
@@ -174,7 +174,7 @@ const Exports = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>CSV Data Export</CardTitle>
+            <CardTitle>CSV data export</CardTitle>
             <CardDescription>Vegetation indices and region stats</CardDescription>
           </CardHeader>
           <CardContent>
@@ -185,7 +185,7 @@ const Exports = () => {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>GeoJSON Export</CardTitle>
+            <CardTitle>GeoJSON export</CardTitle>
             <CardDescription>Region boundaries and attributes</CardDescription>
           </CardHeader>
           <CardContent>
@@ -196,7 +196,7 @@ const Exports = () => {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Imagery Metadata</CardTitle>
+            <CardTitle>Imagery metadata</CardTitle>
             <CardDescription>Satellite imagery metadata in CSV</CardDescription>
           </CardHeader>
           <CardContent>
@@ -209,7 +209,7 @@ const Exports = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Data Quality Summary</CardTitle>
+          <CardTitle>Data quality summary</CardTitle>
           <CardDescription>Quality checks for accessible regions</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -220,7 +220,7 @@ const Exports = () => {
             </p>
           </div>
           <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Satellite Images</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Satellite images</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">
               {dataQuality?.satellite_images?.total ?? 0}
             </p>
@@ -229,7 +229,7 @@ const Exports = () => {
             </p>
           </div>
           <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Vegetation Indices</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Vegetation indices</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">
               {dataQuality?.vegetation_indices?.total ?? 0}
             </p>

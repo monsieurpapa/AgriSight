@@ -19,7 +19,7 @@ const SatelliteData = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Satellite Data</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Satellite data</h1>
           <p className="text-gray-600 dark:text-gray-400">Processing and ingestion status</p>
         </div>
         <div className="flex gap-2">
@@ -27,7 +27,7 @@ const SatelliteData = () => {
             <RefreshCcw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`}/>Refresh
           </Button>
           <Button variant="outline">
-            <Play className="h-4 w-4 mr-2"/>Trigger Processing
+            <Play className="h-4 w-4 mr-2"/>Trigger processing
           </Button>
         </div>
       </div>
@@ -35,13 +35,13 @@ const SatelliteData = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Active Tasks</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Active tasks</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">{overview?.active_tasks ?? 0}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Images Processed</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Images processed</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">{overview?.processed_images ?? 0}</p>
           </CardContent>
         </Card>
@@ -55,7 +55,7 @@ const SatelliteData = () => {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Recent Stress Events</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Recent stress events</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-white">{overview?.recent_stress_events ?? 0}</p>
           </CardContent>
         </Card>
@@ -63,14 +63,14 @@ const SatelliteData = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Processing Status by Region</CardTitle>
+          <CardTitle>Processing status by region</CardTitle>
           <CardDescription>Latest processing metrics per region</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="py-12 text-center text-gray-600 dark:text-gray-400">Loading processing stats...</div>
           ) : isError ? (
-            <div className="py-12 text-center text-red-600">Failed to load processing stats.</div>
+            <div className="py-12 text-center text-red-600">Processing status could not be loaded. Reload the page to try again.</div>
           ) : regionStats.length > 0 ? (
             <div className="space-y-3">
               {regionStats.map((region) => (
@@ -91,7 +91,7 @@ const SatelliteData = () => {
             <div className="h-48 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
               <div className="text-center">
                 <Satellite className="h-6 w-6 mx-auto text-gray-500"/>
-                <p className="text-gray-600 dark:text-gray-400 mt-2">No processing stats available</p>
+                <p className="text-gray-600 dark:text-gray-400 mt-2">No imagery has been processed yet. Status appears here once the first Sentinel-2 scenes are ingested.</p>
               </div>
             </div>
           )}

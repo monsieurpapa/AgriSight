@@ -33,11 +33,11 @@ const ForgotPassword = () => {
       if (result.success) {
         setSuccess(true);
       } else {
-        setError(result.error || 'Failed to send reset email');
+        setError(result.error || 'The reset email could not be sent. Check the address and send it again.');
       }
     } catch (error) {
       console.error('Password reset error:', error);
-      setError('An error occurred. Please try again.');
+      setError('The reset email could not be requested. Check your connection and send it again.');
     } finally {
       setIsLoading(false);
     }
@@ -52,7 +52,7 @@ const ForgotPassword = () => {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -60,7 +60,7 @@ const ForgotPassword = () => {
                 <CheckCircle className="h-8 w-8 text-white" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold text-green-600">Check Your Email</CardTitle>
+            <CardTitle className="text-2xl font-bold text-green-600">Check your email</CardTitle>
             <CardDescription>
               We've sent password reset instructions to your email address.
             </CardDescription>
@@ -83,7 +83,7 @@ const ForgotPassword = () => {
                 }}
                 className="w-full"
               >
-                Try Again
+                Try again
               </Button>
             </div>
             
@@ -92,7 +92,7 @@ const ForgotPassword = () => {
                 to="/login"
                 className="text-green-600 hover:text-green-500 hover:underline font-medium"
               >
-                Back to Sign In
+                Back to log in
               </Link>
             </div>
           </CardContent>
@@ -102,7 +102,7 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -110,7 +110,7 @@ const ForgotPassword = () => {
               <Mail className="h-8 w-8 text-white" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">Reset Password</CardTitle>
+          <CardTitle className="text-2xl font-bold">Reset password</CardTitle>
           <CardDescription>
             Enter your email address and we'll send you instructions to reset your password.
           </CardDescription>
@@ -125,7 +125,7 @@ const ForgotPassword = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">Email address</Label>
               <Input
                 id="email"
                 name="email"
@@ -160,7 +160,7 @@ const ForgotPassword = () => {
               to="/login"
               className="text-green-600 hover:text-green-500 hover:underline font-medium"
             >
-              Sign in
+              Log in
             </Link>
           </div>
 
@@ -170,7 +170,7 @@ const ForgotPassword = () => {
               to="/register"
               className="text-green-600 hover:text-green-500 hover:underline font-medium"
             >
-              Sign up
+              Create account
             </Link>
           </div>
         </CardContent>

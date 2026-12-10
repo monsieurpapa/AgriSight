@@ -148,15 +148,15 @@ export default function ReportGenerator() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Conflict-Aware Report Generator</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Generate a conflict-aware report</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Eastern DRC — North Kivu, Sud-Kivu, Ituri. Generates IPC-aligned district risk summary PDF.
+          Produces an IPC-aligned risk summary for one territory in North Kivu, South Kivu or Ituri, as a PDF.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Generate Report</CardTitle>
+          <CardTitle className="text-base">Generate report</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -191,7 +191,7 @@ export default function ReportGenerator() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Start Date
+                  Start date
                 </label>
                 <input
                   type="date"
@@ -203,7 +203,7 @@ export default function ReportGenerator() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  End Date <span className="text-gray-400">(max 90 days)</span>
+                  End date <span className="text-gray-400">(max 90 days)</span>
                 </label>
                 <input
                   type="date"
@@ -219,7 +219,7 @@ export default function ReportGenerator() {
             {/* Email */}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Email (optional — PDF will be attached)
+                Email the PDF to (optional)
               </label>
               <input
                 type="email"
@@ -231,7 +231,7 @@ export default function ReportGenerator() {
             </div>
 
             {formError && (
-              <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">
+              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded px-3 py-2">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0" />
                 {formError}
               </div>
@@ -245,7 +245,7 @@ export default function ReportGenerator() {
               {generate.isPending || isProcessing ? (
                 <><RefreshCcw className="h-4 w-4 mr-2 animate-spin" /> Generating...</>
               ) : (
-                <><FileText className="h-4 w-4 mr-2" /> Generate Report</>
+                <><FileText className="h-4 w-4 mr-2" /> Generate report</>
               )}
             </Button>
           </form>
@@ -267,11 +267,11 @@ export default function ReportGenerator() {
                   >
                     Download PDF
                   </button>
-                  {reportStatus.email_status === 'SENT' && ' · Email sent.'}
-                  {reportStatus.email_status === 'FAILED' && ' · Email delivery failed — download manually.'}
+                  {reportStatus.email_status === 'SENT' && ' Emailed as well.'}
+                  {reportStatus.email_status === 'FAILED' && ' The email could not be sent, so download it here instead.'}
                 </span>
               )}
-              {isFailed && <span>Report generation failed. {reportStatus.error_message}</span>}
+              {isFailed && <span>The report could not be generated. {reportStatus.error_message}</span>}
             </div>
           )}
         </CardContent>
@@ -281,7 +281,7 @@ export default function ReportGenerator() {
       {pastReports.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Recent Reports</CardTitle>
+            <CardTitle className="text-base">Recent reports</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <table className="w-full text-sm">

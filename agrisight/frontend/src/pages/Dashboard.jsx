@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  MapPin,
   Satellite,
   AlertTriangle,
   TrendingUp,
   TrendingDown,
-  Activity,
   Users,
   FileText,
   Eye,
@@ -60,7 +58,7 @@ import { buildRegionStatus, buildTopRegions, buildVegetationTrends, worstStressB
 export { toFlatFeatureList };
 
 const Dashboard = () => {
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const { isConnected, realTimeData, notifications } = useWebSocketContext();
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -158,7 +156,7 @@ const Dashboard = () => {
         setDashboardData(transformedData);
       } catch (err) {
         console.error('Failed to fetch dashboard data:', err);
-        setError('Failed to load dashboard data. Please try again.');
+        setError('The overview could not be loaded. Reload the page to try again.');
       } finally {
         if (!isRefresh) {
           setLoading(false);
@@ -247,19 +245,14 @@ const Dashboard = () => {
     return (
       <div className="space-y-6">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Welcome back, {user?.first_name}!
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            Here's what's happening with your agricultural monitoring system.
-          </p>
+          <h1 className="text-3xl text-foreground">Overview</h1>
         </div>
         
         <APIError 
           error={error}
           onRetry={() => window.location.reload()}
-          title="Dashboard Loading Error"
-          description="Failed to load dashboard data. Please try again."
+          title="Overview unavailable"
+          description="The overview could not be loaded. Reload the page to try again."
         />
       </div>
     );
@@ -281,11 +274,10 @@ const Dashboard = () => {
         )}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              Welcome back, {user?.first_name}!
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Here's what's happening with your agricultural monitoring system.
+            <h1 className="text-3xl text-foreground">Overview</h1>
+            <p className="text-muted-foreground mt-2">
+              <span className="font-mono">{stats.totalRegions}</span> territories monitored,{' '}
+              <span className="font-mono">{stats.regionsWithRecentStress}</span> with recent crop stress.
             </p>
           </div>
           <div className="flex items-center space-x-4">
@@ -327,18 +319,15 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Total Regions
+                  Total regions
                 </p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
                   {stats.totalRegions}
                 </p>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                   <span className="font-mono">{stats.regionsWithRecentStress}</span> with recent stress
                 </p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                <MapPin className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -348,18 +337,15 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Total Area
+                  Total area
                 </p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
                   {formatArea(stats.totalArea)}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                   Under monitoring
                 </p>
               </div>
-              <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center">
-                <Satellite className="h-6 w-6 text-green-600 dark:text-green-400" />
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -369,17 +355,14 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Active Alerts
+                  Active alerts
                 </p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
                   {stats.alertsCount}
                 </p>
-                <p className="text-sm text-red-600 dark:text-red-400 mt-1">
-                  Requires attention
+                <p className={`text-sm mt-1 ${stats.alertsCount > 0 ? 'text-crit' : 'text-muted-foreground'}`}>
+                  {stats.alertsCount > 0 ? 'Need attention' : 'None open'}
                 </p>
-              </div>
-              <div className="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center">
-                <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
               </div>
             </div>
           </CardContent>
@@ -390,17 +373,14 @@ const Dashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Processing Tasks
+                  Imagery being processed
                 </p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="font-display text-3xl font-semibold tabular-nums text-foreground">
                   {stats.processingTasks}
                 </p>
-                <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1">
-                  In progress
+                <p className={`text-sm mt-1 ${stats.processingTasks > 0 ? 'text-warn' : 'text-muted-foreground'}`}>
+                  {stats.processingTasks > 0 ? 'In progress' : 'Nothing queued'}
                 </p>
-              </div>
-              <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg flex items-center justify-center">
-                <Activity className="h-6 w-6 text-yellow-600 dark:text-yellow-400" />
               </div>
             </div>
           </CardContent>
@@ -414,7 +394,7 @@ const Dashboard = () => {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Vegetation Index Trends</CardTitle>
+                <CardTitle>Vegetation index trends</CardTitle>
                 <CardDescription>
                   Weekly vegetation health indicators across all regions
                 </CardDescription>
@@ -426,7 +406,7 @@ const Dashboard = () => {
                 </Button>
                 <Button variant="outline" size="sm">
                   <Eye className="h-4 w-4 mr-2" />
-                  Full View
+                  Full view
                 </Button>
               </div>
             </div>
@@ -529,7 +509,7 @@ const Dashboard = () => {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Region Health Status</CardTitle>
+                <CardTitle>Region health status</CardTitle>
                 <CardDescription>
                   Distribution of agricultural health across monitored regions
                 </CardDescription>
@@ -611,7 +591,7 @@ const Dashboard = () => {
         {/* Top Regions */}
         <Card>
           <CardHeader>
-            <CardTitle>Region Performance</CardTitle>
+            <CardTitle>Region performance</CardTitle>
             <CardDescription>
               Top regions by vegetation health and recent changes
             </CardDescription>
@@ -666,7 +646,7 @@ const Dashboard = () => {
         {/* Recent Activity */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle>Recent activity</CardTitle>
             <CardDescription>
               Latest system activities and updates
             </CardDescription>
@@ -703,7 +683,7 @@ const Dashboard = () => {
             <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
               <Button variant="outline" size="sm" className="w-full">
                 <Eye className="h-4 w-4 mr-2" />
-                View All Activity
+                View all activity
               </Button>
             </div>
           </CardContent>
@@ -713,77 +693,74 @@ const Dashboard = () => {
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-          <CardDescription>
-            Common tasks and shortcuts to help you get things done faster
-          </CardDescription>
+          <CardTitle>Quick actions</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {hasPermission('view_data') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-green-50 hover:border-green-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/satellite')}
               >
                 <Satellite className="h-6 w-6 mb-2 text-green-600" />
-                <span className="text-sm font-medium">Process Data</span>
-                <span className="text-xs text-gray-500 mt-1">Satellite Analysis</span>
+                <span className="text-sm font-medium">Process imagery</span>
+                <span className="text-xs text-gray-500 mt-1">Satellite data</span>
               </Button>
             )}
             {hasPermission('generate_reports') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-blue-50 hover:border-blue-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/reports')}
               >
                 <FileText className="h-6 w-6 mb-2 text-blue-600" />
-                <span className="text-sm font-medium">Generate Report</span>
-                <span className="text-xs text-gray-500 mt-1">Custom Reports</span>
+                <span className="text-sm font-medium">Generate report</span>
+                <span className="text-xs text-gray-500 mt-1">PDF for a territory</span>
               </Button>
             )}
             {hasPermission('manage_regions') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-purple-50 hover:border-purple-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/regions')}
               >
-                <Plus className="h-6 w-6 mb-2 text-purple-600" />
-                <span className="text-sm font-medium">Add Region</span>
-                <span className="text-xs text-gray-500 mt-1">New Monitoring</span>
+                <Plus className="h-6 w-6 mb-2 text-muted-foreground" />
+                <span className="text-sm font-medium">Add territory</span>
+                <span className="text-xs text-gray-500 mt-1">Start monitoring</span>
               </Button>
             )}
             {hasPermission('view_data') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-red-50 hover:border-red-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/alerts')}
               >
                 <AlertTriangle className="h-6 w-6 mb-2 text-red-600" />
-                <span className="text-sm font-medium">View Alerts</span>
-                <span className="text-xs text-gray-500 mt-1">{stats.alertsCount} Active</span>
+                <span className="text-sm font-medium">View alerts</span>
+                <span className="text-xs text-gray-500 mt-1">{stats.alertsCount} open</span>
               </Button>
             )}
             {hasPermission('export_data') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-orange-50 hover:border-orange-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/exports')}
               >
                 <Download className="h-6 w-6 mb-2 text-orange-600" />
-                <span className="text-sm font-medium">Export Data</span>
-                <span className="text-xs text-gray-500 mt-1">Download Files</span>
+                <span className="text-sm font-medium">Export data</span>
+                <span className="text-xs text-gray-500 mt-1">CSV or GeoJSON</span>
               </Button>
             )}
             {hasPermission('manage_organizations') && (
               <Button 
                 variant="outline" 
-                className="flex flex-col items-center p-4 h-auto hover:bg-gray-50 hover:border-gray-200 transition-colors"
+                className="flex flex-col items-center p-4 h-auto hover:bg-accent"
                 onClick={() => navigate('/organizations')}
               >
                 <Users className="h-6 w-6 mb-2 text-gray-600" />
-                <span className="text-sm font-medium">Manage Users</span>
-                <span className="text-xs text-gray-500 mt-1">User Admin</span>
+                <span className="text-sm font-medium">Manage users</span>
+                <span className="text-xs text-gray-500 mt-1">Accounts and roles</span>
               </Button>
             )}
           </div>

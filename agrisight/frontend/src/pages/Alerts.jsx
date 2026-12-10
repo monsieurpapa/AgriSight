@@ -125,7 +125,7 @@ const Alerts = () => {
       case 'system':
         return <Activity className="h-4 w-4 text-blue-600" />;
       case 'processing':
-        return <Zap className="h-4 w-4 text-purple-600" />;
+        return <Zap className="h-4 w-4 text-muted-foreground" />;
       default:
         return <Bell className="h-4 w-4 text-gray-600" />;
     }
@@ -157,7 +157,7 @@ const Alerts = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Alerts & Monitoring</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Alerts & monitoring</h1>
           <p className="text-gray-600 dark:text-gray-400">
             Real-time system monitoring and alert management
             {isConnected && (
@@ -175,7 +175,7 @@ const Alerts = () => {
           </Button>
           <Button variant="outline" onClick={handleMarkAllRead}>
             <Check className="h-4 w-4 mr-2"/>
-            Mark All Read
+            Mark all read
           </Button>
           <Button variant="outline">
             <Download className="h-4 w-4 mr-2"/>
@@ -190,7 +190,7 @@ const Alerts = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Unread Alerts</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Unread alerts</p>
                 <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white">{unreadAlerts ?? '—'}</p>
               </div>
               <div className="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center">
@@ -218,7 +218,7 @@ const Alerts = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Alerts</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total alerts</p>
                 <p className="text-2xl font-bold font-mono text-gray-900 dark:text-white">{data?.count ?? '—'}</p>
               </div>
               <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
@@ -232,7 +232,7 @@ const Alerts = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Real-time Feed</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Real-time feed</p>
                 <p className={`text-2xl font-bold ${isConnected ? 'text-green-600 dark:text-green-400' : 'text-gray-500'}`}>
                   {isConnected ? 'Connected' : 'Offline'}
                 </p>
@@ -248,17 +248,17 @@ const Alerts = () => {
       {/* Main Content Tabs */}
       <Tabs defaultValue="alerts" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="alerts">Active Alerts</TabsTrigger>
-          <TabsTrigger value="notifications">Real-time Notifications</TabsTrigger>
-          <TabsTrigger value="monitoring">System Monitoring</TabsTrigger>
-          <TabsTrigger value="settings">Alert Settings</TabsTrigger>
+          <TabsTrigger value="alerts">Active alerts</TabsTrigger>
+          <TabsTrigger value="notifications">Real-time notifications</TabsTrigger>
+          <TabsTrigger value="monitoring">System monitoring</TabsTrigger>
+          <TabsTrigger value="settings">Alert settings</TabsTrigger>
         </TabsList>
 
         {/* Active Alerts Tab */}
         <TabsContent value="alerts" className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Active Alerts</h3>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Active alerts</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 {filteredAlerts.length} active alerts requiring attention
               </p>
@@ -269,10 +269,10 @@ const Alerts = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Severity</SelectItem>
-                  <SelectItem value="high">High Only</SelectItem>
+                  <SelectItem value="all">All severity</SelectItem>
+                  <SelectItem value="high">High only</SelectItem>
                   <SelectItem value="medium">Medium+</SelectItem>
-                  <SelectItem value="low">All Levels</SelectItem>
+                  <SelectItem value="low">All levels</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -288,7 +288,7 @@ const Alerts = () => {
               ) : isError ? (
                 <div className="py-12 text-center text-red-600">
                   <AlertTriangle className="h-8 w-8 mx-auto mb-2" />
-                  Failed to load alerts. Please try again.
+                  Alerts could not be loaded. Reload the page to try again.
                 </div>
               ) : filteredAlerts.length ? (
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -336,7 +336,7 @@ const Alerts = () => {
                             onClick={() => handleMarkAsRead(alert.id)}
                           >
                             <Check className="h-4 w-4 mr-1"/>
-                            Mark Read
+                            Mark read
                           </Button>
                         </div>
                       </div>
@@ -359,7 +359,7 @@ const Alerts = () => {
         {/* Real-time Notifications Tab */}
         <TabsContent value="notifications" className="space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Real-time Notifications</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Real-time notifications</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Live notifications from WebSocket connection
             </p>
@@ -424,7 +424,7 @@ const Alerts = () => {
         {/* System Monitoring Tab */}
         <TabsContent value="monitoring" className="space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">System Monitoring</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">System monitoring</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Real-time system performance and health metrics
             </p>
@@ -433,7 +433,7 @@ const Alerts = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Service Health</CardTitle>
+                <CardTitle>Service health</CardTitle>
                 <CardDescription>Live checks from /api/health/detailed/</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -463,11 +463,11 @@ const Alerts = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Network Status</CardTitle>
+                <CardTitle>Network status</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">WebSocket Connection</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">WebSocket connection</span>
                   <div className="flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}></div>
                     <span className="text-sm font-medium">{isConnected ? 'Connected' : 'Disconnected'}</span>
@@ -476,14 +476,14 @@ const Alerts = () => {
 
                 {isAdmin() && systemHealth?.latencyMs != null && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">Health Check Round Trip</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Health check round trip</span>
                     <span className="text-sm font-medium font-mono">{systemHealth.latencyMs} ms</span>
                   </div>
                 )}
 
                 {isAdmin() && systemHealthUpdatedAt > 0 && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">Last Checked</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Last checked</span>
                     <span className="text-sm font-medium font-mono">{formatRelativeTime(new Date(systemHealthUpdatedAt).toISOString())}</span>
                   </div>
                 )}
@@ -495,7 +495,7 @@ const Alerts = () => {
         {/* Alert Settings Tab */}
         <TabsContent value="settings" className="space-y-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Alert Settings</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Alert settings</h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Configure your notification preferences and alert types
             </p>
@@ -504,13 +504,13 @@ const Alerts = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Alert Types</CardTitle>
+                <CardTitle>Alert types</CardTitle>
                 <CardDescription>Choose which types of alerts you want to receive</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Stress Alerts</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Stress alerts</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Agricultural stress events</p>
                   </div>
                   <Switch
@@ -521,7 +521,7 @@ const Alerts = () => {
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Conflict Alerts</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Conflict alerts</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Security and conflict events</p>
                   </div>
                   <Switch
@@ -532,7 +532,7 @@ const Alerts = () => {
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">System Alerts</p>
+                    <p className="font-medium text-gray-900 dark:text-white">System alerts</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">System health and performance</p>
                   </div>
                   <Switch
@@ -543,7 +543,7 @@ const Alerts = () => {
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Processing Alerts</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Processing alerts</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Data processing notifications</p>
                   </div>
                   <Switch
@@ -556,13 +556,13 @@ const Alerts = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Notification Preferences</CardTitle>
+                <CardTitle>Notification preferences</CardTitle>
                 <CardDescription>Configure how you receive notifications</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Sound Notifications</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Sound notifications</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Play sound for new alerts</p>
                   </div>
                   <Switch
@@ -573,7 +573,7 @@ const Alerts = () => {
 
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">Email Notifications</p>
+                    <p className="font-medium text-gray-900 dark:text-white">Email notifications</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Send email alerts</p>
                   </div>
                   <Switch
@@ -584,17 +584,17 @@ const Alerts = () => {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Minimum Severity Level
+                    Minimum severity level
                   </label>
                   <Select value={alertSettings.severityFilter} onValueChange={(value) => handleAlertSettingsChange('severityFilter', value)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Levels</SelectItem>
-                      <SelectItem value="high">High Only</SelectItem>
-                      <SelectItem value="medium">Medium and High</SelectItem>
-                      <SelectItem value="low">All Levels</SelectItem>
+                      <SelectItem value="all">All levels</SelectItem>
+                      <SelectItem value="high">High only</SelectItem>
+                      <SelectItem value="medium">Medium and high</SelectItem>
+                      <SelectItem value="low">All levels</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

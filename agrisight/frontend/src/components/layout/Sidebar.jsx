@@ -41,7 +41,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           permission: 'view_data',
         },
         {
-          name: 'Map View',
+          name: 'Map view',
           href: '/map',
           icon: Map,
           description: 'Interactive satellite map',
@@ -60,14 +60,14 @@ const Sidebar = ({ isOpen, onClose }) => {
           permission: 'manage_regions',
         },
         {
-          name: 'Satellite Data',
+          name: 'Satellite data',
           href: '/satellite',
           icon: Satellite,
           description: 'Satellite imagery and processing',
           permission: 'view_data',
         },
         {
-          name: 'Vegetation Indices',
+          name: 'Vegetation indices',
           href: '/vegetation',
           icon: Activity,
           description: 'NDVI, EVI, NDWI, SAVI analysis',
@@ -86,7 +86,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       title: 'Alerts & Reports',
       items: [
         {
-          name: 'Stress Events',
+          name: 'Stress events',
           href: '/stress-events',
           icon: AlertTriangle,
           description: 'Agricultural stress monitoring',
@@ -109,7 +109,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           permission: 'generate_reports',
         },
         {
-          name: 'Conflict Reports',
+          name: 'Conflict reports',
           href: '/conflict-reports',
           icon: ShieldAlert,
           description: 'IPC-aligned district risk PDF reports for DRC',
@@ -153,7 +153,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           permission: 'admin_access',
         },
         {
-          name: 'System Settings',
+          name: 'System settings',
           href: '/admin/settings',
           icon: Settings,
           description: 'System configuration',
@@ -191,7 +191,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       {/* Mobile overlay */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+          className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={onClose}
         />
       )}
@@ -232,7 +232,7 @@ const Sidebar = ({ isOpen, onClose }) => {
           )}
           {filteredNavigationItems.map((section) => (
             <div key={section.title}>
-              <h3 className="px-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
+              <h3 className="px-3 text-xs font-medium text-muted-foreground mb-3">
                 {section.title}
               </h3>
               <div className="space-y-1">

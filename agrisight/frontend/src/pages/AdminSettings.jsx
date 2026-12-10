@@ -14,26 +14,26 @@ const AdminSettings = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">System Settings</h1>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">System settings</h1>
       <Card>
         <CardHeader>
-          <CardTitle>API Configuration</CardTitle>
+          <CardTitle>API configuration</CardTitle>
           <CardDescription>Manage platform-level configuration</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <label className="text-sm text-gray-600 dark:text-gray-400">API Base URL</label>
+            <label className="text-sm text-gray-600 dark:text-gray-400">API base URL</label>
             <Input
               placeholder="https://api.agrisight.org"
               defaultValue={import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL}
             />
           </div>
-          <Button>Save Changes</Button>
+          <Button>Save changes</Button>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>RBAC Map</CardTitle>
+          <CardTitle>RBAC map</CardTitle>
           <CardDescription>Role-based access at a glance (from backend)</CardDescription>
         </CardHeader>
         <CardContent>
@@ -59,7 +59,7 @@ const AdminSettings = () => {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {permissions[0] === '*' ? (
-                        <Badge>All Access</Badge>
+                        <Badge>All access</Badge>
                       ) : (
                         permissions.map((perm) => (
                           <Badge key={perm} variant="outline">
