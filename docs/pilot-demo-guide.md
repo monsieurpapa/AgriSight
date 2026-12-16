@@ -57,8 +57,9 @@ For a real pilot, set `DEMO_MODE=False` and `DEMO_SEED=false` to remove the bann
 
 ## Known gaps before a production pilot
 
-- The design system (`DESIGN.md`) is not yet applied consistently. Some charts still use off-palette colours.
-- The dashboard fetches some endpoints twice on load. This is harmless but wasteful on slow connections.
-- The Privacy Policy and Terms pages are placeholders. Real ones are needed before collecting any partner data.
-- PR #2 (HDX health alerts) is still open.
-- There are no backups yet. Enable Railway backups on the PostGIS volume before real data goes in.
+- **Backups:** PostGIS has none. Railway keeps backups only on its Pro plan; the alternative is nightly database dumps to separate storage. Decide before real partner data goes in.
+- **Real data:** Sentinel Hub and ACLED keys are not set yet. Once they are, the worker's built-in scheduler fetches Sentinel-2 imagery for every territory each Sunday at 01:00 and refreshes NDVI baselines at 02:00. Keep the worker at one replica: two would run the schedule twice.
+- **Email:** no mail server, so sign-ups are not verified yet.
+- **Privacy and Terms:** drafts are live (PR #12). Still to confirm: legal entity name, a monitored contact mailbox, the 30-day response and deletion commitments, governing law, and ACLED's licence. Have them reviewed before partner data goes in.
+- **Charts:** some chart series still use the chart library's default colours.
+- The full blocker audit (17 Dec) is in `docs/audit/blocker-map.html`.
