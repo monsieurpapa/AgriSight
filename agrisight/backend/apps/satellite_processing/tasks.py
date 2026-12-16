@@ -202,20 +202,29 @@ def process_region_satellite_data(self, region_id: str, start_date: str, end_dat
             pass
         return {'success': False, 'error': str(exc)}
     
-@shared_task(bind=True, max_retries=3)
-def ingest_sentinel_data_periodic(self) -> Dict[str, Any]:
+@shared_task
+def ingest_sentinel_data_periodic(days: int = 10) -> Dict[str, Any]:
     """
-    Periodic task to ingest new Sentinel-2 data for all active regions.
-    Runs every hour to check for new satellite data.
+    Weekly (Celery beat): queue Sentinel-2 processing of the last `days` days for
+    every monitored territory. A 10-day window spans two Sentinel-2 revisits, so
+    each run has a good chance of cloud-free pixels.
+
+    Without Sentinel Hub credentials this does nothing and says so once, rather
+    than failing per territory (the demo runs without them).
     """
-    # ... keep existing implementation ...
-    # But maybe update to trigger batch if needed
-    try:
-        from .processors import SatelliteDataProcessor
-        # ... logic as before ...
-        return {'success': True, 'message': 'Ingestion task queued'}
-    except Exception:
-        return {'success': False, 'error': 'Failed to ingest data'}
+    from django.conf import settings
+
+    if not (getattr(settings, 'SENTINEL_HUB_CLIENT_ID', None) and getattr(settings, 'SENTINEL_HUB_CLIENT_SECRET', None)):
+        logger.info("Scheduled Sentinel-2 ingestion skipped: SENTINEL_HUB_CLIENT_ID/SECRET are not set.")
+        return {'success': True, 'queued': 0, 'skipped': 'no Sentinel Hub credentials'}
+
+    end = timezone.now().date()
+    start = end - timedelta(days=days)
+    region_ids = list(Region.objects.values_list('id', flat=True))
+    for region_id in region_ids:
+        process_region_satellite_data.delay(str(region_id), start.isoformat(), end.isoformat())
+    logger.info("Scheduled Sentinel-2 ingestion queued for %d territories (%s to %s).", len(region_ids), start, end)
+    return {'success': True, 'queued': len(region_ids), 'start_date': start.isoformat(), 'end_date': end.isoformat()}
 
 @shared_task
 def create_stress_alerts(region_id: str, stress_event_count: int) -> Dict[str, Any]:

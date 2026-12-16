@@ -930,3 +930,40 @@ class RegionVegetationRouteRegressionTests(TestCase):
         resp = self.client.get(f'/api/v1/satellite-processing/batch/region/{self.region.id}/')
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data, [])
+
+
+class ScheduledIngestionTests(TestCase):
+    """ingest_sentinel_data_periodic: a clean no-op without keys, one job per territory with them."""
+
+    def _region(self, name):
+        from django.contrib.gis.geos import MultiPolygon, Polygon
+        return Region.objects.create(
+            name=name, country='DR Congo', province='North Kivu',
+            geometry=MultiPolygon(Polygon(((29.0, -1.6), (29.2, -1.6), (29.2, -1.4), (29.0, -1.4), (29.0, -1.6)))),
+        )
+
+    @override_settings(SENTINEL_HUB_CLIENT_ID=None, SENTINEL_HUB_CLIENT_SECRET=None)
+    @patch('apps.satellite_processing.tasks.process_region_satellite_data.delay')
+    def test_skips_without_credentials(self, delay):
+        from apps.satellite_processing.tasks import ingest_sentinel_data_periodic
+        self._region('Masisi')
+        result = ingest_sentinel_data_periodic()
+        self.assertEqual(result['queued'], 0)
+        delay.assert_not_called()
+
+    @override_settings(SENTINEL_HUB_CLIENT_ID='id', SENTINEL_HUB_CLIENT_SECRET='secret')
+    @patch('apps.satellite_processing.tasks.process_region_satellite_data.delay')
+    def test_queues_last_ten_days_for_every_territory(self, delay):
+        from apps.satellite_processing.tasks import ingest_sentinel_data_periodic
+        self._region('Masisi'); self._region('Rutshuru')
+        result = ingest_sentinel_data_periodic()
+        self.assertEqual(result['queued'], 2)
+        self.assertEqual(delay.call_count, 2)
+        _, start, end = delay.call_args.args
+        from datetime import date
+        self.assertEqual((date.fromisoformat(end) - date.fromisoformat(start)).days, 10)
+
+    def test_ingestion_is_on_the_beat_schedule(self):
+        from django.conf import settings
+        tasks = [e['task'] for e in settings.CELERY_BEAT_SCHEDULE.values()]
+        self.assertIn('apps.satellite_processing.tasks.ingest_sentinel_data_periodic', tasks)

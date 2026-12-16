@@ -393,6 +393,11 @@ CELERY_TIMEZONE = TIME_ZONE
 
 from celery.schedules import crontab
 CELERY_BEAT_SCHEDULE = {
+    # New Sentinel-2 imagery for every territory; a no-op without Sentinel Hub keys.
+    'ingest-sentinel-weekly': {
+        'task': 'apps.satellite_processing.tasks.ingest_sentinel_data_periodic',
+        'schedule': crontab(hour=1, minute=0, day_of_week='sunday'),
+    },
     'precompute-ndvi-baselines-weekly': {
         'task': 'apps.conflict_reports.tasks.precompute_ndvi_baselines',
         'schedule': crontab(hour=2, minute=0, day_of_week='sunday'),
