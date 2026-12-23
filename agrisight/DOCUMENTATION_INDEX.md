@@ -6,9 +6,12 @@
 - [`CLAUDE.md`](CLAUDE.md) - Commands, architecture and rules, in short
 
 ## Reference
+- [`../docs/PRODUCT.md`](../docs/PRODUCT.md) - What AgriSight is, for whom, and what comes next
+- [`../docs/DESIGN.md`](../docs/DESIGN.md) - How screens, data and language should behave
+- [`../docs/SECURITY.md`](../docs/SECURITY.md) - Protection, access rules and reporting a problem
 - [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) - System design and workflows
 - [`../docs/API_GUIDE.md`](../docs/API_GUIDE.md) - Using the REST API
-- [`DESIGN.md`](DESIGN.md) - Design system
+- [`DESIGN.md`](DESIGN.md) - Visual specification (colours, type, spacing)
 - [`USER_STORIES.md`](USER_STORIES.md) - Product requirements
 - [`STORY_IMPLEMENTATION_MATRIX.md`](STORY_IMPLEMENTATION_MATRIX.md) - Which code implements which story
 - [`TODOS.md`](TODOS.md) - Open work

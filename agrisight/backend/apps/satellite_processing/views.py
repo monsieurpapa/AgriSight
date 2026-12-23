@@ -22,6 +22,22 @@ from .tasks import (
 from .models import BatchJob
 
 
+def can_access_region(user, region_id):
+    """Administrators reach every region, others only their organization's."""
+    if user.user_type == 'admin':
+        return True
+    return bool(user.organization) and Region.objects.filter(
+        id=region_id, organizations=user.organization
+    ).exists()
+
+
+def region_access_denied():
+    return Response(
+        {'error': 'Access denied to this region'},
+        status=status.HTTP_403_FORBIDDEN
+    )
+
+
 @api_view(['POST'])
 @permission_classes([permissions.IsAuthenticated])
 def trigger_satellite_processing(request):
@@ -520,7 +536,10 @@ def trigger_batch_processing_view(request):
             {'error': 'region_id, start_date, and end_date are required'},
             status=status.HTTP_400_BAD_REQUEST
         )
-        
+
+    if not can_access_region(request.user, region_id):
+        return region_access_denied()
+
     try:
         task = trigger_batch_processing.delay(region_id, start_date, end_date)
         return Response({
@@ -541,6 +560,9 @@ def get_region_batch_jobs(request, region_id):
     """
     Get all batch jobs for a specific region.
     """
+    if not can_access_region(request.user, region_id):
+        return region_access_denied()
+
     try:
         jobs = BatchJob.objects.filter(region_id=region_id).order_by('-created_at')
         data = [{
@@ -564,6 +586,9 @@ def get_batch_job_status(request, job_id):
     """
     try:
         job = BatchJob.objects.get(request_id=job_id)
+        if not can_access_region(request.user, job.region_id):
+            # Same answer as an unknown job: do not confirm it exists.
+            raise BatchJob.DoesNotExist
         return Response({
             'request_id': job.request_id,
             'status': job.status,

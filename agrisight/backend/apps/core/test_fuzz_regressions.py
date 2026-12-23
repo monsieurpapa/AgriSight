@@ -3,6 +3,9 @@ Crashes found by scripts/fuzz_api.py, one test each.
 
 Every request here used to answer 500. Bad input must answer 400 (or 404).
 """
+from datetime import datetime, timezone
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.contrib.gis.geos import MultiPolygon, Polygon
 from django.test import TestCase
@@ -11,6 +14,7 @@ from rest_framework.test import APIClient
 from apps.geospatial.models import Region
 from apps.ml_models.models import MLModel, ModelPrediction, ModelTrainingJob
 from apps.organizations.models import Organization
+from apps.satellite_processing.models import BatchJob
 
 User = get_user_model()
 
@@ -145,3 +149,45 @@ class MLModelApiTests(FuzzTestCase):
                 response = self.client.post(
                     '/api/v1/ml-models/compare-models/', {'model_ids': ids}, format='json')
                 self.assertEqual(response.status_code, 400)
+
+
+class BatchJobAccessTests(FuzzTestCase):
+    """Batch jobs follow the organization boundary (docs/SECURITY.md, section 4)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.organization = Organization.objects.create(name='Batch NGO')
+        cls.officer.organization = cls.organization
+        cls.officer.save()
+        cls.region = Region.objects.create(
+            name='Djugu', code='BJ1', area_hectares=1, country='CD',
+            geometry=MultiPolygon(Polygon(((30, 1), (30, 2), (31, 2), (30, 1))), srid=4326))
+        cls.job = BatchJob.objects.create(
+            region=cls.region, request_id='job-1', bbox=[30, 1, 31, 2],
+            time_range_start=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            time_range_end=datetime(2026, 1, 31, tzinfo=timezone.utc))
+        cls.payload = {'region_id': cls.region.pk, 'start_date': '2026-01-01', 'end_date': '2026-01-31'}
+
+    def answers(self):
+        base = '/api/v1/satellite-processing/batch'
+        with patch('apps.satellite_processing.views.trigger_batch_processing') as task:
+            task.delay.return_value.id = 'task-1'
+            started = self.client.post(f'{base}/process/', self.payload, format='json').status_code
+            self.assertEqual(task.delay.called, started == 200)
+        return (
+            started,
+            self.client.get(f'{base}/region/{self.region.pk}/').status_code,
+            self.client.get(f'{base}/status/job-1/').status_code,
+        )
+
+    def test_other_organizations_are_refused(self):
+        self.client.force_authenticate(self.officer)
+        self.assertEqual(self.answers(), (403, 403, 404))
+
+    def test_organization_with_access_and_admin_are_allowed(self):
+        self.region.organizations.add(self.organization)
+        self.client.force_authenticate(self.officer)
+        self.assertEqual(self.answers(), (200, 200, 200))
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.answers(), (200, 200, 200))

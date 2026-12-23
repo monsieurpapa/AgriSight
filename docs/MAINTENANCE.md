@@ -33,7 +33,7 @@ Seven jobs keep the code healthy. They run together once a week and end in **one
 | Files cached for offline use | 2,761 kB | 1,364 kB |
 | Frontend packages (direct, runtime) | 56 | 26 |
 | ESLint errors | 41 | 0 |
-| Backend tests | 187 | 199 |
+| Backend tests | 187 | 205 |
 | Crashes found by the fuzzer | about 10 bugs | 0 |
 
 ## Left for a decision

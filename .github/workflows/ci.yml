@@ -62,7 +62,8 @@ jobs:
         working-directory: agrisight/backend
         run: |
           python -m pip install uv
-          uv pip install --system "setuptools<81" wheel
+          # tblib: without it, a failure in a parallel test run has no traceback.
+          uv pip install --system "setuptools<81" wheel tblib
           # The GDAL Python binding must match the system library version.
           sed -i "s/^GDAL==.*/GDAL==$(gdal-config --version)/" requirements.txt
           uv pip install --system -r requirements.txt
