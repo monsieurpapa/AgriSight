@@ -50,3 +50,31 @@ class UserAccessTests(TestCase):
             'password_confirm': 'StrongPass123'
         })
         self.assertEqual(response.status_code, 201)
+
+    def test_profile_update_cannot_change_role_or_organization(self):
+        org_b = Organization.objects.create(
+            name='Org B', organization_type='humanitarian', contact_email='b@example.com'
+        )
+        self.client.force_login(self.gov)
+        for method in (self.client.patch, self.client.put):
+            response = method('/api/v1/users/me/update/', {
+                'email': 'gov@example.com',
+                'first_name': 'Amani',
+                'user_type': 'admin',
+                'organization': org_b.id,
+            }, content_type='application/json')
+            self.assertEqual(response.status_code, 200)
+            self.gov.refresh_from_db()
+            self.assertEqual(self.gov.first_name, 'Amani')
+            self.assertEqual(self.gov.user_type, 'government')
+            self.assertEqual(self.gov.organization, self.org_a)
+
+    def test_admin_can_change_a_users_role(self):
+        self.client.force_login(self.admin)
+        response = self.client.patch(
+            f'/api/v1/users/{self.gov.id}/', {'user_type': 'researcher'},
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.gov.refresh_from_db()
+        self.assertEqual(self.gov.user_type, 'researcher')

@@ -10,13 +10,14 @@ WEIGHTS = {
     "rainfall_deviation": 0.10,
 }
 
-# IPC Phase proxy mapping
+# IPC Phase proxy mapping: (highest score in the band, label). Each band starts
+# just above the previous one, so fractional scores such as 20.5 have a phase.
 IPC_PHASES = [
-    (0, 20, "Phase 1 — Minimal"),
-    (21, 40, "Phase 2 — Stressed"),
-    (41, 60, "Phase 3 — Crisis"),
-    (61, 80, "Phase 4 — Emergency"),
-    (81, 100, "Phase 5 — Catastrophe/Famine"),
+    (20, "Phase 1 — Minimal"),
+    (40, "Phase 2 — Stressed"),
+    (60, "Phase 3 — Crisis"),
+    (80, "Phase 4 — Emergency"),
+    (100, "Phase 5 — Catastrophe/Famine"),
 ]
 
 # Normalisation reference values for eastern DRC
@@ -106,7 +107,7 @@ def compute_composite(
 def score_to_ipc_phase(composite: Optional[float]) -> str:
     if composite is None:
         return "data_unavailable"
-    for low, high, label in IPC_PHASES:
-        if low <= composite <= high:
+    for upper, label in IPC_PHASES:
+        if composite <= upper:
             return label
-    return "Phase 5 — Catastrophe/Famine"
+    return IPC_PHASES[-1][1]
