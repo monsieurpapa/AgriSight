@@ -103,6 +103,16 @@ class CompositeScoreTests(TestCase):
     def test_none_score_returns_data_unavailable(self):
         self.assertEqual(score_to_ipc_phase(None), "data_unavailable")
 
+    def test_ipc_phase_fractional_scores_between_bands(self):
+        # Composite scores have two decimals. These used to match no band and
+        # fall through to Phase 5.
+        for score, phase in [
+            (20.01, "Phase 2"), (20.5, "Phase 2"), (40.4, "Phase 3"),
+            (60.99, "Phase 4"), (80.01, "Phase 5"),
+        ]:
+            with self.subTest(score=score):
+                self.assertIn(phase, score_to_ipc_phase(score))
+
     # --- health_alert_score (informational only) ---
     def test_health_alert_score_zero(self):
         self.assertAlmostEqual(compute_health_alert_score(0), 0.0)

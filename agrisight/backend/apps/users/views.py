@@ -82,6 +82,14 @@ def update_current_user(request):
     """Update current user information."""
     serializer = UserUpdateSerializer(request.user, data=request.data, partial=True)
     if serializer.is_valid():
-        serializer.save()
+        if request.user.user_type == 'admin':
+            serializer.save()
+        else:
+            # Same rule as UserDetailView: only administrators assign roles
+            # and organizations.
+            serializer.save(
+                user_type=request.user.user_type,
+                organization=request.user.organization,
+            )
         return Response(UserSerializer(request.user).data)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

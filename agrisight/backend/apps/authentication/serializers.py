@@ -9,13 +9,19 @@ from allauth.account.utils import setup_user_email
 
 User = get_user_model()
 
+# Roles a person may pick for themselves at sign-up. Administrator accounts are
+# granted by an existing administrator or by the grant_admin command.
+SELF_SERVICE_USER_TYPES = tuple(
+    choice for choice in User.USER_TYPE_CHOICES if choice[0] != 'admin'
+)
+
 
 class CustomRegisterSerializer(RegisterSerializer):
     """
     Custom registration serializer that includes user_type and organization fields.
     """
     user_type = serializers.ChoiceField(
-        choices=User.USER_TYPE_CHOICES,
+        choices=SELF_SERVICE_USER_TYPES,
         required=True,
         help_text="Type of user account"
     )
