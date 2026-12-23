@@ -46,6 +46,24 @@ class AuthenticationFlowTests(TestCase):
         resp = self.client.post(self.register_url, payload, format="json")
         self.assertEqual(resp.status_code, 400)
 
+    def test_registration_only_accepts_self_service_roles(self):
+        def register(role):
+            return self.client.post(self.register_url, {
+                "email": f"{role}@example.com",
+                "password1": "StrongPass123",
+                "password2": "StrongPass123",
+                "first_name": "New",
+                "last_name": "User",
+                "user_type": role,
+            }, format="json")
+
+        resp = register("admin")
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("user_type", resp.data)
+        self.assertFalse(User.objects.filter(email="admin@example.com").exists())
+        for role in ("humanitarian", "cooperative", "government", "researcher"):
+            self.assertIn(register(role).status_code, (200, 201), role)
+
     def test_registration_sends_verification_email(self):
         payload = {
             "email": "newuser@example.com",

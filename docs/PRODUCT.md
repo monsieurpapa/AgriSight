@@ -76,9 +76,8 @@ Health-alert figures from HDX are shown for context and never change the score.
 4. Simulated inputs carry a visible "SIMULATED" warning.
 5. Estimated figures are labelled as estimates.
 
-### Known scoring defects and limits
+### Known scoring limits
 
-- **Defect: fractional scores between bands are reported as Phase 5.** `score_to_ipc_phase` in `apps/conflict_reports/score.py` uses whole-number bands (0–20, 21–40, …), but scores have two decimals. A score of 20.5 or 40.4 matches no band and falls through to "Phase 5 — Catastrophe/Famine". Fix this before any report leaves the team.
 - **One signal alone can mislead.** Vegetation exactly at baseline scores 50. If it is the only signal available, the report shows Phase 3 Crisis for a normal season. **Proposed:** require at least two signals, including conflict or displacement, before showing a phase.
 - **The vegetation baseline is not seasonal.** It is one three-year average per territory, so a normal dry season can look like stress. The landing page says "usual range for the season", which is not yet true.
 - **Displacement can be an estimate.** When UNHCR has no territory figure, the provincial total is split using fixed shares.
@@ -104,13 +103,12 @@ Health-alert figures from HDX are shown for context and never change the score.
 
 ### Before a pilot with real partner data
 
-1. Fix the phase-band defect above.
-2. Close the access-control findings (tracked privately; see [SECURITY.md](SECURITY.md)).
-3. Set up database backups. There are none today.
-4. Connect Sentinel Hub and ACLED, and confirm ACLED's licence covers this use.
-5. Connect a mail server and require email verification.
-6. Confirm the legal entity, contact mailbox and governing law in the Privacy and Terms pages.
-7. Turn off demo mode and demo seeding.
+1. Close the access-control findings (tracked privately; see [SECURITY.md](SECURITY.md)).
+2. Set up database backups. There are none today.
+3. Connect Sentinel Hub and ACLED, and confirm ACLED's licence covers this use.
+4. Connect a mail server and require email verification.
+5. Confirm the legal entity, contact mailbox and governing law in the Privacy and Terms pages.
+6. Turn off demo mode and demo seeding.
 
 ### Next, after the first analyst has used it
 
