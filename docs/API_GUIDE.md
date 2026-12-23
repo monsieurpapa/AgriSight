@@ -4,11 +4,18 @@ AgriSight provides a RESTful API for programmatic access to satellite intelligen
 
 ## 🔐 Authentication
 
-AgriSight uses **JWT-in-HTTP-Only-Cookies** for browser-based sessions. For external API consumers, specify the `Authorization` header.
+The API uses **login sessions**. Sign in, keep the cookies, and send the CSRF token with every write.
 
 ```bash
-Authorization: Bearer <your_jwt_token>
+BASE=http://localhost:8000
+curl -c jar "$BASE/api/auth/csrf/"
+curl -b jar -c jar -H 'Content-Type: application/json' \
+     -d '{"email": "you@example.org", "password": "..."}' "$BASE/api/auth/login/"
+curl -b jar "$BASE/api/v1/geospatial/regions/"
+# Writes: add -H "X-CSRFToken: <the csrftoken cookie>"
 ```
+
+Scripts can use HTTP Basic authentication over HTTPS instead. Bearer tokens are not accepted, and keys created on the API Keys page do not sign requests in yet.
 
 ---
 
@@ -22,39 +29,35 @@ Authorization: Bearer <your_jwt_token>
 | `/api/v1/reports-alerts/alerts/` | GET | List system alerts. |
 
 ## 📊 Response Format
-All responses are returned in JSON format.
+
+Lists are paginated, 20 per page (`?page=2`):
 
 ```json
-{
-  "status": "success",
-  "data": { ... },
-  "metadata": {
-    "count": 10,
-    "next": "...",
-    "previous": null
-  }
-}
+{ "count": 23, "next": "http://.../?page=2", "previous": null, "results": [ ... ] }
 ```
+
+Regions are GeoJSON: `results` is a `FeatureCollection`, and each feature keeps its fields under `properties`.
 
 ---
 
 ## 🛠️ Errors & Rate Limiting
 
-### Error Handling
-Errors follow a standardized JSON structure:
-```json
-{
-  "error": "Not Found",
-  "detail": "The requested region ID does not exist.",
-  "code": 404
-}
-```
+### Errors
 
-### Rate Limiting
-- **Default**: 100 requests per hour per IP (Configurable in `settings.py`).
-- **Headers**: Check `X-RateLimit-Limit` and `X-RateLimit-Remaining` for current status.
+| Status | Meaning | Body |
+| :--- | :--- | :--- |
+| 400 | A parameter or field is wrong | The field name and its messages, e.g. `{"days": ["A whole number is required."]}` |
+| 401 / 403 | Not signed in, or not allowed | `{"detail": "..."}` or `{"error": "..."}` |
+| 404 | Not found, or not visible to you | `{"detail": "..."}` |
+| 429 | Rate limit reached | See the `Retry-After` header |
+
+### Rate limiting
+- **Default**: 1,000 `/api/` requests per hour per IP. Change it with `API_RATE_LIMIT_REQUESTS` and `API_RATE_LIMIT_WINDOW_SECONDS`.
+- Password resets are limited to 3 per hour per IP.
 
 ## 📖 Interactive Documentation
-Visit the following URLs (when the stack is running) for interactive Swagger/Redoc:
-- **Swagger UI**: `http://localhost/api/v1/schema/swagger-ui/`
-- **ReDoc**: `http://localhost/api/v1/schema/redoc/`
+
+With the stack running:
+- **Swagger UI**: `http://localhost:8000/api/docs/`
+- **ReDoc**: `http://localhost:8000/api/redoc/`
+- **OpenAPI schema**: `http://localhost:8000/api/schema/`

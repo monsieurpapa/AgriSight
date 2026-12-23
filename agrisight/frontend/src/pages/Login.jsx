@@ -20,9 +20,6 @@ const Login = () => {
   
   const { 
     login, 
-    googleLogin, 
-    facebookLogin, 
-    githubLogin,
     isAuthenticated, 
     error, 
     clearError,

@@ -1,8 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
-from django.utils.http import urlsafe_base64_encode
-from django.utils.encoding import force_bytes
 from allauth.account.forms import default_token_generator
 from rest_framework.test import APIClient
 from allauth.account.models import EmailAddress

@@ -276,102 +276,66 @@ const createAPIError = (error, type = 'API_ERROR') => {
 const apiClient = {
   // GET request
   async get(url, config = {}) {
-    try {
-      const response = await http.get(url, config);
-      return response.data;
-    } catch (error) {
-      throw error; // Re-throw the standardized error
-    }
+    const response = await http.get(url, config);
+    return response.data;
   },
 
   // POST request
   async post(url, data, config = {}) {
-    try {
-      const response = await http.post(url, data, config);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.post(url, data, config);
+    return response.data;
   },
 
   // PUT request
   async put(url, data, config = {}) {
-    try {
-      const response = await http.put(url, data, config);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.put(url, data, config);
+    return response.data;
   },
 
   // PATCH request
   async patch(url, data, config = {}) {
-    try {
-      const response = await http.patch(url, data, config);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.patch(url, data, config);
+    return response.data;
   },
 
   // DELETE request
   async delete(url, config = {}) {
-    try {
-      const response = await http.delete(url, config);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.delete(url, config);
+    return response.data;
   },
 
   // Upload file
   async upload(url, formData, config = {}) {
-    try {
-      const response = await http.post(url, formData, {
-        ...config,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          ...config.headers,
-        },
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.post(url, formData, {
+      ...config,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        ...config.headers,
+      },
+    });
+    return response.data;
   },
 
   // Download file
   async download(url, config = {}) {
-    try {
-      const response = await http.get(url, {
-        ...config,
-        responseType: 'blob',
-      });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.get(url, {
+      ...config,
+      responseType: 'blob',
+    });
+    return response.data;
   },
 
   // Health check
   async healthCheck() {
-    try {
-      const response = await http.get('/api/health/', { timeout: 5000 });
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.get('/api/health/', { timeout: 5000 });
+    return response.data;
   },
 
   // Get CSRF token
   async getCsrfToken() {
-    try {
-      const response = await http.get('/api/auth/csrf/');
-      csrfToken = response.data.csrfToken;
-      return csrfToken;
-    } catch (error) {
-      throw error;
-    }
+    const response = await http.get('/api/auth/csrf/');
+    csrfToken = response.data.csrfToken;
+    return csrfToken;
   }
 };
 

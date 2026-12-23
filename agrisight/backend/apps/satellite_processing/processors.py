@@ -6,14 +6,9 @@ Replaces mock data with actual Sentinel Hub integration and vegetation index cal
 import os
 import numpy as np
 import rasterio
-from rasterio.mask import mask
-from rasterio.warp import calculate_default_transform, reproject, Resampling
-import geopandas as gpd
-from shapely.geometry import box
 from datetime import datetime, timedelta
 import logging
-from typing import Dict, List, Tuple, Optional, Any
-import requests
+from typing import Dict, List, Any
 from django.conf import settings
 from apps.sentinel_hub.client import SentinelHubClient
 from apps.geospatial.models import Region, SatelliteImage, VegetationIndex

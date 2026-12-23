@@ -27,8 +27,8 @@ graph TD
 
 ## Core Workflows
 
-### 1. Authentication Handshake (JWT-in-Cookies)
-The system uses HTTP-Only cookies to protect against XSS while maintaining a stateless backend.
+### 1. Authentication Handshake (session cookies)
+Login creates a server-side session. Its HTTP-only cookie is out of reach of page scripts, and every write also carries a CSRF token.
 
 ```mermaid
 sequenceDiagram
@@ -39,11 +39,11 @@ sequenceDiagram
     U->>F: Enter Credentials
     F->>B: POST /api/auth/login/
     Note over B: Validate User
-    B-->>F: 200 OK + Set-Cookie (Access & Refresh)
+    B-->>F: 200 OK + Set-Cookie (sessionid, csrftoken)
     Note right of F: Browsers stores HTTP-Only cookies
     
-    F->>B: GET /api/v1/data/
-    Note over B: Middleware extracts JWT from Cookie
+    F->>B: GET /api/v1/geospatial/regions/
+    Note over B: Session looked up from the cookie
     B-->>F: Authenticated Data
 ```
 
@@ -86,10 +86,13 @@ graph LR
 - `apps.geospatial`: PostGIS models for regions and satellite metadata.
 - `apps.satellite_processing`: Task logic for calculating vegetation indices.
 - `apps.analytics`: Stress detection algorithms and trend analysis.
-- `apps.core`: Base models (SoftDelete, Timestamped) and custom middleware.
+- `apps.conflict_reports`: Conflict-impact PDF reports from Sentinel-2, ACLED, UNHCR, CHIRPS and HDX data.
+- `apps.reports_alerts`: Alerts and report exports.
+- `apps.ml_models`: Model registry, training jobs and predictions.
+- `apps.core`: Base models (SoftDelete, Timestamped), middleware, and `params.py` for reading numbers from requests.
 
 ### Frontend (React)
 - `src/pages`: Main view logic (Dashboard, MapView).
-- `src/lib/apiClient`: Centralized Axios instance with refresh interceptors.
+- `src/lib/apiClient`: Centralized Axios instance: CSRF token, retries for reads, standard errors.
 - `src/components/ui`: Radix-based design system.
 - `src/contexts`: Global state for Auth, WebSockets, and Errors.

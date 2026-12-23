@@ -5,7 +5,7 @@
 [![CI](https://github.com/monsieurpapa/AgriSight/actions/workflows/ci.yml/badge.svg)](https://github.com/monsieurpapa/AgriSight/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-[![React 19](https://img.shields.io/badge/react-19-61dafb.svg)](https://reactjs.org/)
+[![React 18](https://img.shields.io/badge/react-18-61dafb.svg)](https://reactjs.org/)
 
 AgriSight is a comprehensive B2B monitoring platform that leverages Sentinel-2 satellite imagery and geospatial analytics to provide real-time insights into crop health, vegetation stress, and land utilization. Designed for humanitarian organizations, agricultural cooperatives, and government agencies.
 
@@ -22,10 +22,10 @@ AgriSight is a comprehensive B2B monitoring platform that leverages Sentinel-2 s
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vite, Tailwind CSS, Radix UI, Leaflet.
-- **Backend**: Django 5.1, Django REST Framework, PostGIS.
+- **Frontend**: React 18, Vite, Tailwind CSS, Radix UI, Leaflet.
+- **Backend**: Django 4.2, Django REST Framework, PostGIS.
 - **Task Queue**: Celery, Redis.
-- **Observability**: Flower, Sentry (ready).
+- **Observability**: Flower.
 - **Deployment**: Docker, Docker Compose, Nginx, HAProxy.
 
 ## 📖 Documentation Index
@@ -35,6 +35,8 @@ AgriSight is a comprehensive B2B monitoring platform that leverages Sentinel-2 s
 - [**Operational Manual**](docs/OPERATIONS.md) - Backups, monitoring, and scaling.
 - [**API Documentation**](docs/API_GUIDE.md) - Consuming the AgriSight REST API.
 - [**Contributing Guide**](CONTRIBUTING.md) - Local development and PR guidelines.
+- [**Pilot Demo Guide**](docs/pilot-demo-guide.md) - The hosted demo, its accounts and its known gaps.
+- [**Maintenance Routine**](docs/MAINTENANCE.md) - The weekly upkeep of the code.
 
 ## 🚦 Quick Start
 
@@ -53,11 +55,12 @@ AgriSight is a comprehensive B2B monitoring platform that leverages Sentinel-2 s
 2. **Configure environment**:
    ```bash
    cp agrisight/backend/.env.example agrisight/backend/.env
-   # Edit agrisight/backend/.env with your credentials
+   # Edit agrisight/backend/.env with your credentials (all optional for local use)
    ```
 
 3. **Spin up the stack**:
    ```bash
+   cd agrisight
    docker-compose up --build
    ```
 
@@ -69,7 +72,7 @@ AgriSight is a comprehensive B2B monitoring platform that leverages Sentinel-2 s
 ## 🛡️ Security & Integrity
 
 AgriSight follows industry best practices:
-- **JWT-in-Cookies**: Secure authentication handshake.
+- **Session cookies**: HTTP-only login sessions, with CSRF protection on every write.
 - **Audit Trails**: Complete history tracking for critical entities.
 - **Soft Deletes**: Preventing accidental data loss.
 

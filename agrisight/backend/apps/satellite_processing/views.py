@@ -2,27 +2,23 @@
 API views for satellite data processing.
 """
 
-from rest_framework import generics, status, permissions
+from rest_framework import status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db.models import Avg
 from django.db.models.functions import TruncDate
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from apps.core.params import days_param, int_param
 from apps.geospatial.models import Region, SatelliteImage, VegetationIndex
 from apps.analytics.models import AgriculturalStressEvent
-from apps.organizations.models import Organization
 from .tasks import (
     process_region_satellite_data,
     ingest_sentinel_data_periodic,
     generate_vegetation_trend_analysis,
-    create_stress_alerts,
     trigger_batch_processing
 )
-from .processors import SatelliteDataProcessor
 from .models import BatchJob
 
 

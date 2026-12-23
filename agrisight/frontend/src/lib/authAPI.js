@@ -17,7 +17,7 @@ export const authAPI = {
     // Ensure CSRF token is loaded
     try {
       await apiClient.getCsrfToken();
-    } catch (e) {
+    } catch {
       // continue; apiClient will handle errors
     }
 

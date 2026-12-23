@@ -9,7 +9,7 @@ class ErrorBoundary extends React.Component {
     this.state = { hasError: false, error: null, errorInfo: null };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
@@ -60,7 +60,7 @@ class ErrorBoundary extends React.Component {
                   Return to dashboard
                 </Button>
               </div>
-              {process.env.NODE_ENV === 'development' && this.state.error && (
+              {import.meta.env.DEV && this.state.error && (
                 <details className="text-left mt-4 text-xs font-mono bg-muted p-3 rounded overflow-auto max-h-40">
                   <summary className="cursor-pointer text-muted-foreground font-semibold mb-2">Error details</summary>
                   <pre className="text-red-600">{this.state.error.toString()}</pre>

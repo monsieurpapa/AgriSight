@@ -1,8 +1,6 @@
 import logging
 from django.http import FileResponse, Http404
-from django.conf import settings
 from rest_framework import status
-from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,17 +15,6 @@ from .serializers import (
 from .tasks import generate_conflict_report
 
 logger = logging.getLogger(__name__)
-
-
-class ReportAccessTokenPermission:
-    """Simple shared-token check for Approach A (single-user pilot)."""
-
-    def has_permission(self, request, view):
-        expected = getattr(settings, 'REPORT_ACCESS_TOKEN', '')
-        if not expected:
-            return False
-        token = request.headers.get('X-Report-Token') or request.query_params.get('token')
-        return token == expected
 
 
 class GenerateReportView(APIView):

@@ -418,7 +418,6 @@ SENTINEL_HUB_OAUTH_URL = config('SENTINEL_HUB_OAUTH_URL', default='https://ident
 # Conflict Reports (Approach A) Configuration
 ACLED_API_KEY = config('ACLED_API_KEY', default='')
 ACLED_EMAIL = config('ACLED_EMAIL', default='')
-REPORT_ACCESS_TOKEN = config('REPORT_ACCESS_TOKEN', default='dev-token-change-in-prod')
 CONFLICT_REPORT_FRONTEND_URL = config('CONFLICT_REPORT_FRONTEND_URL', default=FRONTEND_URL)
 
 # HDX (Humanitarian Data Exchange) — health-alert sitrep data

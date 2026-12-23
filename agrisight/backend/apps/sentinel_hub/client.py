@@ -4,10 +4,8 @@ Handles authentication and API requests to Sentinel Hub Processing API
 """
 
 import requests
-import json
-import os
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple, Any
+from typing import List, Tuple
 from django.conf import settings
 import logging
 

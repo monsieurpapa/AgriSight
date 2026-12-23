@@ -4,7 +4,6 @@ Custom middleware for error handling, logging, and security.
 
 import logging
 import time
-import json
 from django.utils.deprecation import MiddlewareMixin
 from django.http import JsonResponse
 from django.conf import settings
@@ -14,7 +13,6 @@ from django.core.cache import cache
 from django.db import DatabaseError, DataError
 from rest_framework import status
 from celery import current_app
-from rest_framework.response import Response
 import traceback
 
 logger = logging.getLogger(__name__)

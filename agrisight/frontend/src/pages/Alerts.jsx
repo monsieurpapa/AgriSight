@@ -31,10 +31,10 @@ import {
   VolumeX
 } from 'lucide-react';
 import { useWebSocketContext } from '../contexts/WebSocketContext';
-import { formatDate, formatRelativeTime } from '../lib/utils';
+import { formatRelativeTime } from '../lib/utils';
 
 const Alerts = () => {
-  const { isConnected, realTimeData, notifications } = useWebSocketContext();
+  const { isConnected, notifications } = useWebSocketContext();
   const [alertSettings, setAlertSettings] = useState({
     stressAlerts: true,
     conflictAlerts: true,

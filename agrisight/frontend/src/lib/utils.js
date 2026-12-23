@@ -13,11 +13,6 @@ export function formatArea(areaKm2) {
   return `${value.toFixed(1)} km²`;
 }
 
-export function formatNumber(value) {
-  if (value == null || isNaN(value)) return '—';
-  return new Intl.NumberFormat().format(Number(value));
-}
-
 export function formatDate(iso, fmt = undefined) {
   // Minimal formatting; pages may pass a label formatter
   try {
@@ -61,29 +56,12 @@ export function getVegetationIndexLabel(value, type = 'NDVI') {
   return `${label}`;
 }
 
-export function getVegetationIndexColor(value, type = 'NDVI') {
+export function getVegetationIndexColor(value) {
   const v = Number(value);
   if (isNaN(v)) return '';
   if (v >= 0.6) return 'text-green-600 dark:text-green-400';
   if (v <= 0.3) return 'text-red-600 dark:text-red-400';
   return 'text-yellow-600 dark:text-yellow-400';
-}
-
-export function getRiskLevelColor(riskLevel) {
-  switch (riskLevel?.toLowerCase()) {
-    case 'low':
-    case 'healthy':
-      return 'text-green-600 dark:text-green-400';
-    case 'medium':
-    case 'moderate':
-      return 'text-yellow-600 dark:text-yellow-400';
-    case 'high':
-    case 'critical':
-    case 'stressed':
-      return 'text-red-600 dark:text-red-400';
-    default:
-      return 'text-gray-600 dark:text-gray-400';
-  }
 }
 
 // Normalize API/axios errors to a displayable string

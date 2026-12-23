@@ -24,7 +24,7 @@ const PublicDemo = () => {
         const resp = await fetch('/demo/ndvi.json', { cache: 'no-cache' });
         const json = await resp.json();
         setNdviData(json);
-      } catch (e) {
+      } catch {
         setError('The demo data could not be loaded. Reload the page to try again.');
       }
     };
