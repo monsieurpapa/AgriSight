@@ -1,7 +1,7 @@
 import apiClient from './apiClient';
 
 // Use the enhanced API client with comprehensive error handling
-const { get, post, put, patch, delete: del, upload, download } = apiClient;
+const { get, post, put, patch, delete: del, download } = apiClient;
 
 export const regionsAPI = {
   getRegions() {

@@ -2,7 +2,7 @@
 
 import logging
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
-from datetime import date, timedelta
+from datetime import date
 
 from celery import shared_task
 from django.core.mail import EmailMessage
@@ -120,7 +120,6 @@ def generate_conflict_report(self, report_id: str):
         return
 
     # Save PDF file
-    import io
     from django.core.files.base import ContentFile
     filename = f"conflict_report_{report_id[:8]}_{start}_{end}.pdf"
     report.pdf_file.save(filename, ContentFile(pdf_bytes), save=False)
@@ -321,7 +320,6 @@ def _compute_ndvi_baseline_inline(district: Region, bbox: list) -> tuple:
     For large districts (bbox area > ~10,000 km²), subdivide into 4 quadrants.
     """
     from apps.sentinel_hub.client import SentinelHubClient
-    from datetime import datetime
 
     client = SentinelHubClient()
     evalscript = """
@@ -478,7 +476,7 @@ def precompute_rainfall_baselines():
     Downloads CHIRPS monthly GeoTIFFs for the past 10 years and computes zonal stats
     per district per calendar month. Stores results in RainfallBaseline.
     """
-    from datetime import date, timedelta
+    from datetime import date
     import statistics as pystats
     from .clients.chirps import _download_and_zonal_stats
 

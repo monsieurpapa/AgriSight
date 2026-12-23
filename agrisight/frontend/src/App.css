@@ -42,13 +42,11 @@
   --f-body: 'DM Sans Variable', system-ui, sans-serif;
   --f-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
-  /* shadcn variables still read directly by ui/sonner.jsx and ui/sidebar.jsx */
+  /* shadcn variables still read directly by the pop-ups in pages/Regions.jsx */
   --radius: var(--r-lg);
   --border: var(--grid);
   --popover: var(--surface);
   --popover-foreground: var(--text);
-  --sidebar-border: var(--grid);
-  --sidebar-accent: var(--surface-high);
 }
 
 .dark {

@@ -19,7 +19,6 @@ Note: The script uses the requests library. Install it with `pip install request
 """
 import argparse
 import sys
-import time
 import json
 import random
 import string

@@ -52,7 +52,7 @@ const Profile = () => {
       } else {
         setError(result.error);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to update profile');
     }
   };
@@ -73,7 +73,7 @@ const Profile = () => {
       } else {
         setError(result.error);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to change password');
     }
   };

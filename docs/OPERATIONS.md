@@ -33,10 +33,8 @@ Standard logs are aggregated by Docker.
 - **Backend Logs**: `docker-compose logs -f backend`
 - **Persistent Logs**: Stored in `agrisight/backend/logs/agrisight.log`.
 
-### Error Tracking (Sentry)
-Sentry is configured to catch unhandled exceptions in both the Django backend and React frontend.
-- **Dashboard**: Check your configured Sentry project for crash reports and performance bottlenecks.
-- **Alerts**: Critical errors trigger notifications to the engineering team.
+### Error tracking
+Browser errors are posted to `/api/logs/errors/` and written to the backend log. Sentry is not connected: its setup is commented out in `settings.py`, and `sentry-sdk` is not installed.
 
 ---
 
@@ -48,7 +46,7 @@ The system is designed to scale horizontally using HAProxy.
 - **Worker Tier**: Add more `celery_worker` instances to handle spikes in satellite data ingestion.
 
 ### Database Performance
-- **Connection Pooling**: `CONN_MAX_AGE` is set to 600s to minimize handshake overhead.
+- **Connection Pooling**: connections are not kept open between requests (`DB_CONN_MAX_AGE=0`), as Django recommends under ASGI.
 - **Indexing**: PostGIS spatial indices are active on the `Region` and `SatelliteImage` models.
 
 ---

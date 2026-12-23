@@ -631,7 +631,7 @@ const MapView = () => {
                             </span>
                             <Badge
                               variant="outline"
-                              className={getVegetationIndexColor(latest.mean_value, item.type)}
+                              className={getVegetationIndexColor(latest.mean_value)}
                             >
                               {getVegetationIndexLabel(latest.mean_value, item.type)}
                             </Badge>

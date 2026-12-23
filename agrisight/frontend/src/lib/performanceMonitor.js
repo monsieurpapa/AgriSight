@@ -225,45 +225,6 @@ if (import.meta.env.DEV) {
 export default performanceMonitor;
 
 /**
- * React Hook for measuring component render time
- */
-export const useRenderTime = (componentName) => {
-  const startTimeRef = React.useRef(performance.now());
-
-  React.useEffect(() => {
-    const duration = performance.now() - startTimeRef.current;
-    performanceMonitor.recordMetric('render', componentName, duration);
-
-    if (import.meta.env.DEV) {
-      console.log(
-        `⏱️  ${componentName} rendered in ${duration.toFixed(2)}ms`
-      );
-    }
-  }, [componentName]);
-};
-
-/**
- * React Hook for measuring component lifecycle
- */
-export const usePerformanceMetric = (metricName) => {
-  const startTimeRef = React.useRef(null);
-
-  const start = React.useCallback(() => {
-    startTimeRef.current = performance.now();
-  }, []);
-
-  const end = React.useCallback(() => {
-    if (startTimeRef.current) {
-      const duration = performance.now() - startTimeRef.current;
-      performanceMonitor.recordMetric('custom', metricName, duration);
-      startTimeRef.current = null;
-    }
-  }, [metricName]);
-
-  return { start, end };
-};
-
-/**
  * Monitor Web Vitals
  */
 export const initWebVitals = () => {
@@ -276,7 +237,7 @@ export const initWebVitals = () => {
         performanceMonitor.recordMetric('metric', 'LCP', lastEntry.renderTime || lastEntry.loadTime);
       });
       observer.observe({ entryTypes: ['largest-contentful-paint'] });
-    } catch (e) {
+    } catch {
       console.warn('Could not observe LCP');
     }
 
@@ -288,7 +249,7 @@ export const initWebVitals = () => {
         }
       });
       observer.observe({ entryTypes: ['first-input', 'event'] });
-    } catch (e) {
+    } catch {
       console.warn('Could not observe FID/INP');
     }
 
@@ -300,7 +261,7 @@ export const initWebVitals = () => {
         }
       });
       observer.observe({ entryTypes: ['layout-shift'] });
-    } catch (e) {
+    } catch {
       console.warn('Could not observe CLS');
     }
   }

@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.http import HttpResponse
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import DatabaseError
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 import json
 
 from channels.testing import WebsocketCommunicator

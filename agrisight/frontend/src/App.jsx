@@ -10,10 +10,10 @@ import { ErrorNotificationStack } from './components/error/ErrorNotification';
 import ErrorBoundary from './components/error/ErrorBoundary';
 import ErrorPage from './components/error/ErrorPage';
 import Layout from './components/layout/Layout';
-import Dashboard from './pages/Dashboard';
-import Login from './pages/Login';
-import Landing from './pages/Landing';
-import PublicDemo from './pages/PublicDemo';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Login = lazy(() => import('./pages/Login'));
+const Landing = lazy(() => import('./pages/Landing'));
+const PublicDemo = lazy(() => import('./pages/PublicDemo'));
 const MapView = lazy(() => import('./pages/MapView'));
 const Regions = lazy(() => import('./pages/Regions'));
 const SatelliteData = lazy(() => import('./pages/SatelliteData'));
@@ -158,11 +158,13 @@ function App() {
                 <div className="App">
                   <Routes>
                     {/* Public routes */}
-                    <Route path="/landing" element={<Landing />} />
-                    <Route path="/demo" element={<PublicDemo />} />
+                    <Route path="/landing" element={<Suspense fallback={<Fallback />}><Landing /></Suspense>} />
+                    <Route path="/demo" element={<Suspense fallback={<Fallback />}><PublicDemo /></Suspense>} />
                     <Route path="/login" element={
                       <PublicRoute>
-                        <Login />
+                        <Suspense fallback={<Fallback />}>
+                          <Login />
+                        </Suspense>
                       </PublicRoute>
                     } />
                     <Route path="/register" element={
@@ -215,7 +217,9 @@ function App() {
                     }>
                       <Route path="/" element={
                         <PermissionRoute permission="view_data">
-                          <Dashboard />
+                          <Suspense fallback={<Fallback />}>
+                            <Dashboard />
+                          </Suspense>
                         </PermissionRoute>
                       } />
                       <Route path="/map" element={

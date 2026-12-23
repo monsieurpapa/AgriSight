@@ -54,6 +54,15 @@ Running a single Django test:
 docker-compose exec backend python manage.py test apps.<app_name>.tests.<TestClass>.<test_method>
 ```
 
+The test runner blocks the network (`agrisight/test_runner.py`): mock external services.
+
+Read numbers from `request.GET` / `request.data` with `apps/core/params.py`, never a bare `int()`, so bad input answers 400.
+
+Fuzz the API for crashes (needs `pip install schemathesis`; uses a throwaway test database):
+```bash
+cd backend && python ../scripts/fuzz_api.py --only regions
+```
+
 Running a single Vitest test:
 ```bash
 docker-compose exec frontend pnpm vitest run src/test/<file>.test.jsx
@@ -77,7 +86,7 @@ Django 4.2.7 + DRF + GeoDjango + Channels (WebSockets). 12 custom apps under `ba
 
 | App | Responsibility |
 |-----|---------------|
-| `authentication` | JWT + session auth, OAuth2 (Google/Facebook/GitHub), rate-limited login (3/hour) |
+| `authentication` | Session auth, OAuth2 (Google/Facebook/GitHub), rate-limited password reset (3/hour) |
 | `users` | Custom `AbstractUser` with `user_type` (admin/humanitarian/cooperative/government/researcher) |
 | `organizations` | Multi-tenant — most models have an org FK |
 | `geospatial` | `Region` (MultiPolygonField), `SatelliteImage`, `VegetationIndex` GeoDjango models |
@@ -88,8 +97,9 @@ Django 4.2.7 + DRF + GeoDjango + Channels (WebSockets). 12 custom apps under `ba
 | `reports_alerts` | Alert generation, report export |
 | `ml_models` | Anomaly detection with scikit-learn |
 | `api_keys_logs` | API key management + audit trails |
+| `conflict_reports` | Conflict-impact PDF reports (Sentinel-2, ACLED, UNHCR, CHIRPS, HDX) |
 
-**URL layout**: `/api/auth/` and `/api/core/` are unversioned; all domain endpoints live under `/api/v1/`.
+**URL layout**: `/api/auth/` and the core endpoints (`/api/health/`, `/api/info/`, `/api/logs/errors/`) are unversioned; all domain endpoints live under `/api/v1/`.
 
 **Base model classes**: `TimeStampedModel` and `SoftDeleteModel` — use these for new models. `HistoricalRecords` tracks audit history.
 
@@ -141,6 +151,7 @@ DB credentials (`agrisight_user` / `agrisight_password`) and Redis URLs are pre-
 
 ## Key Documentation Files
 
+- `../docs/MAINTENANCE.md` — the weekly maintenance routine and its rules
 - `DEVELOPMENT_GUIDE.md` — detailed local setup and workflow
 - `DEPLOYMENT_GUIDE.md` — production deployment
 - `USER_STORIES.md` — product requirements

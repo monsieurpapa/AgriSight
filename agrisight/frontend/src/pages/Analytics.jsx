@@ -37,7 +37,7 @@ import {
   Cell
 } from 'recharts';
 import { analyticsAPI, satelliteProcessingAPI, geospatialAPI } from '../lib/api';
-import { formatDate, formatRelativeTime, formatVegetationIndex, getVegetationIndexColor } from '../lib/utils';
+import { formatDate, formatRelativeTime, formatVegetationIndex } from '../lib/utils';
 import { listFromResponse, toFlatFeatureList } from '../lib/geojson';
 
 const Analytics = () => {

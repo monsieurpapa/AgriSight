@@ -5,7 +5,7 @@ Utility functions for Sentinel Hub integration
 import os
 import tempfile
 from datetime import datetime, timedelta
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 from django.contrib.gis.geos import Polygon
 import rasterio
 import numpy as np

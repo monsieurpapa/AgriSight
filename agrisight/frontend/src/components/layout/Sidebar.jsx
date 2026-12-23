@@ -26,7 +26,7 @@ import { useNavCounts, formatBadgeCount } from '../../hooks/useNavCounts';
 
 const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
-  const { user, hasRole, hasPermission, getUserType, getUserTypeLabel } = useAuth();
+  const { user, hasRole, hasPermission, getUserTypeLabel } = useAuth();
   const navCounts = useNavCounts();
 
   const navigationItems = [

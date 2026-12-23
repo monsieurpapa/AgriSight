@@ -8,7 +8,7 @@ import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
 import { formatArea, getVegetationIndexLabel } from '../lib/utils';
 import { MapPin, RefreshCcw, Plus, Activity } from 'lucide-react';
-import { toast } from 'sonner';
+import { Toaster, toast } from 'sonner';
 import { listFromResponse } from '../lib/geojson';
 
 const Regions = () => {
@@ -41,6 +41,10 @@ const Regions = () => {
 
   return (
     <div className="space-y-6">
+      <Toaster
+        theme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'}
+        style={{ '--normal-bg': 'var(--popover)', '--normal-text': 'var(--popover-foreground)', '--normal-border': 'var(--border)' }}
+      />
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Regions</h1>

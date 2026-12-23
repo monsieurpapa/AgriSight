@@ -2,13 +2,9 @@
 Machine Learning models for agricultural monitoring.
 """
 
-import os
-import pickle
-import numpy as np
 from django.db import models
 from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
-from django.conf import settings
 from apps.users.models import TimeStampedModel
 from apps.geospatial.models import Region
 

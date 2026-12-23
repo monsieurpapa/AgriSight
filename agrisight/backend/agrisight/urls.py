@@ -44,6 +44,9 @@ urlpatterns = [
 # /verify-email/<key> work on reload.
 if (settings.SPA_DIST_DIR / 'index.html').exists():
     from apps.core.views import spa_index
+    # The app's own /admin/... pages, which Django admin would otherwise claim
+    # on reload. Exact paths only: /admin/users/ (with a slash) stays Django's.
+    urlpatterns.insert(0, re_path(r'^admin/(?:users|api-keys|settings|performance)$', spa_index))
     urlpatterns += [
         re_path(r'^(?!api/|admin/|accounts/|static/|media/|ws/|health/|auth/).*$', spa_index, name='spa'),
     ]

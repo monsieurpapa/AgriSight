@@ -41,8 +41,6 @@ import {
   getVegetationIndexColor,
   getVegetationIndexLabel,
   formatVegetationIndex,
-  getRiskLevelColor,
-  formatNumber,
   formatArea
 } from '../lib/utils';
 import { toFlatFeatureList } from '../lib/geojson';
@@ -612,7 +610,7 @@ const Dashboard = () => {
                         </h4>
                         <Badge 
                           variant="outline"
-                          className={region.ndvi != null ? getVegetationIndexColor(region.ndvi, 'NDVI') : 'text-gray-500'}
+                          className={region.ndvi != null ? getVegetationIndexColor(region.ndvi) : 'text-gray-500'}
                         >
                           {region.ndvi != null ? getVegetationIndexLabel(region.ndvi, 'NDVI') : 'No NDVI data'}
                         </Badge>
