@@ -452,6 +452,9 @@ import sys as _sys
 if 'test' in _sys.argv[1:2]:
     CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'agrisight-tests'}}
 
+# Fails any test that reaches a real service (see the module docstring).
+TEST_RUNNER = 'agrisight.test_runner.OfflineTestRunner'
+
 # Logging
 LOGGING = {
     'version': 1,

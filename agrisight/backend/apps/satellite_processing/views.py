@@ -11,6 +11,7 @@ from django.db.models import Avg
 from django.db.models.functions import TruncDate
 from datetime import datetime, timedelta
 
+from apps.core.params import days_param, int_param
 from apps.geospatial.models import Region, SatelliteImage, VegetationIndex
 from apps.analytics.models import AgriculturalStressEvent
 from apps.organizations.models import Organization
@@ -31,7 +32,7 @@ def trigger_satellite_processing(request):
     """
     Trigger satellite data processing for a specific region.
     """
-    region_id = request.data.get('region_id')
+    region_id = int_param(request.data, 'region_id')
     start_date = request.data.get('start_date')
     end_date = request.data.get('end_date')
     
@@ -140,11 +141,12 @@ def get_region_vegetation_data(request, region_id):
                 status=status.HTTP_403_FORBIDDEN
             )
     
+    days_back = days_param(request)
+
     try:
         region = Region.objects.get(id=region_id)
         
         # Get query parameters
-        days_back = int(request.GET.get('days', 30))
         index_type = request.GET.get('index_type')
         
         # Calculate date range
@@ -219,8 +221,8 @@ def generate_trend_analysis(request):
     Generate vegetation trend analysis for a region.
     """
     if request.method == 'GET':
-        region_id = request.GET.get('region_id')
-        days_back = int(request.GET.get('days', 30))
+        region_id = int_param(request.GET, 'region_id')
+        days_back = days_param(request)
 
         user = request.user
         if user.user_type == 'admin':
@@ -264,8 +266,8 @@ def generate_trend_analysis(request):
         trend_data = [trend_map[key] for key in sorted(trend_map.keys())]
         return Response(trend_data)
 
-    region_id = request.data.get('region_id')
-    months_back = request.data.get('months_back', 12)
+    region_id = int_param(request.data, 'region_id')
+    months_back = int_param(request.data, 'months_back', 12, maximum=120)
     
     if not region_id:
         return Response(
@@ -513,7 +515,7 @@ def trigger_batch_processing_view(request):
     """
     Trigger a Batch V2 processing job for a region.
     """
-    region_id = request.data.get('region_id')
+    region_id = int_param(request.data, 'region_id')
     start_date = request.data.get('start_date')
     end_date = request.data.get('end_date')
     

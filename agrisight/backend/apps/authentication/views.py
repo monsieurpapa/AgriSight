@@ -23,15 +23,16 @@ from dj_rest_auth.registration.views import (
     VerifyEmailView as BaseVerifyEmailView,
     ResendEmailVerificationView as BaseResendEmailVerificationView,
 )
+from allauth.socialaccount.models import SocialApp
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
 from allauth.socialaccount.providers.github.views import GitHubOAuth2Adapter
+from dj_rest_auth.registration.serializers import SocialLoginSerializer
 from dj_rest_auth.registration.views import SocialLoginView
 from .serializers import (
     CustomRegisterSerializer,
     CustomUserDetailsSerializer,
     PasswordChangeSerializer,
-    SocialLoginSerializer
 )
 
 User = get_user_model()
@@ -149,28 +150,39 @@ class CustomResendEmailVerificationView(BaseResendEmailVerificationView):
     pass
 
 
-class GoogleLogin(SocialLoginView):
+class ProviderLoginView(SocialLoginView):
+    """Social login that answers 404 while the provider is not configured."""
+    serializer_class = SocialLoginSerializer
+
+    def post(self, request, *args, **kwargs):
+        try:
+            return super().post(request, *args, **kwargs)
+        except SocialApp.DoesNotExist:
+            return Response(
+                {'detail': 'This sign-in provider is not configured.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class GoogleLogin(ProviderLoginView):
     """
     Google OAuth2 login view.
     """
     adapter_class = GoogleOAuth2Adapter
-    serializer_class = SocialLoginSerializer
 
 
-class FacebookLogin(SocialLoginView):
+class FacebookLogin(ProviderLoginView):
     """
     Facebook OAuth2 login view.
     """
     adapter_class = FacebookOAuth2Adapter
-    serializer_class = SocialLoginSerializer
 
 
-class GitHubLogin(SocialLoginView):
+class GitHubLogin(ProviderLoginView):
     """
     GitHub OAuth2 login view.
     """
     adapter_class = GitHubOAuth2Adapter
-    serializer_class = SocialLoginSerializer
 
 
 @api_view(['GET'])

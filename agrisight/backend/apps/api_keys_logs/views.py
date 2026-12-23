@@ -6,6 +6,7 @@ from django.db.models import Count, Avg
 from datetime import datetime, timedelta
 import secrets
 import hashlib
+from apps.core.params import days_param
 from .models import APIKey, AnalyticsLog
 from .serializers import (
     APIKeySerializer, APIKeyCreateSerializer,
@@ -104,7 +105,7 @@ def usage_statistics(request):
     user = request.user
     
     # Get date range from query parameters
-    days = int(request.GET.get('days', 30))
+    days = days_param(request)
     start_date = datetime.now() - timedelta(days=days)
     
     # Get accessible logs

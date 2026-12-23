@@ -11,7 +11,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import connection
 from django.core.cache import cache
-from django.db import DatabaseError
+from django.db import DatabaseError, DataError
 from rest_framework import status
 from celery import current_app
 from rest_framework.response import Response
@@ -33,6 +33,10 @@ class ErrorHandlingMiddleware(MiddlewareMixin):
         # Determine error type and response
         if isinstance(exception, ValidationError):
             return self._handle_validation_error(request, exception)
+        elif isinstance(exception, DataError) or 'NUL (0x00)' in str(exception):
+            # PostgreSQL cannot store the value (NUL character, number out of
+            # range): the request is wrong, not the server.
+            return self._handle_unstorable_value(request)
         elif isinstance(exception, DatabaseError):
             return self._handle_database_error(request, exception)
         elif isinstance(exception, (PermissionDenied, PermissionError)):
@@ -71,6 +75,14 @@ class ErrorHandlingMiddleware(MiddlewareMixin):
             }, status=status.HTTP_400_BAD_REQUEST)
         return None
     
+    def _handle_unstorable_value(self, request):
+        if request.path.startswith('/api/'):
+            return JsonResponse({
+                'error': 'Validation Error',
+                'message': 'The request contains a value that cannot be stored.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        return None
+
     def _handle_database_error(self, request, exception):
         """Handle database errors."""
         if request.path.startswith('/api/'):
