@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import Count, Sum
 from datetime import datetime, timedelta
+from apps.core.params import days_param, int_param
 from .models import AgriculturalStressEvent, ConflictEvent
 from .serializers import (
     AgriculturalStressEventSerializer, AgriculturalStressEventCreateSerializer,
@@ -145,7 +146,7 @@ class ConflictEventDetailView(generics.RetrieveUpdateDestroyAPIView):
 def stress_event_summary(request):
     """Get summary statistics for stress events."""
     user = request.user
-    region_id = request.GET.get('region_id')
+    region_id = int_param(request.GET, 'region_id')
     
     # Get accessible regions
     if user.user_type == 'admin':
@@ -161,7 +162,7 @@ def stress_event_summary(request):
         events = events.filter(region_id=region_id)
     
     # Get date range from query parameters
-    days = int(request.GET.get('days', 30))
+    days = days_param(request)
     start_date = datetime.now().date() - timedelta(days=days)
     recent_events = events.filter(detection_date__gte=start_date)
     
@@ -192,7 +193,7 @@ def stress_event_summary(request):
 def conflict_event_summary(request):
     """Get summary statistics for conflict events."""
     user = request.user
-    region_id = request.GET.get('region_id')
+    region_id = int_param(request.GET, 'region_id')
     
     # Get accessible regions
     if user.user_type == 'admin':
@@ -208,7 +209,7 @@ def conflict_event_summary(request):
         events = events.filter(region_id=region_id)
     
     # Get date range from query parameters
-    days = int(request.GET.get('days', 30))
+    days = days_param(request)
     start_date = datetime.now().date() - timedelta(days=days)
     recent_events = events.filter(event_date__gte=start_date)
     

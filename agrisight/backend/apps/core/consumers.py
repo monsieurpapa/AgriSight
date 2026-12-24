@@ -3,13 +3,10 @@ WebSocket consumers for real-time updates.
 """
 
 import json
-import asyncio
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
-from django.contrib.auth.models import AnonymousUser
 from django.contrib.sessions.models import Session
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
 from apps.geospatial.models import Region
 import logging
 

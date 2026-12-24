@@ -9,14 +9,12 @@ from unittest.mock import patch, MagicMock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, TransactionTestCase, override_settings
-from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .models import ConflictReport, ReportFeedback
 from .score import (
-    compute_ndvi_score, compute_conflict_score, compute_displacement_score,
-    compute_rainfall_score, compute_health_alert_score, compute_composite, score_to_ipc_phase,
+    compute_ndvi_score, compute_conflict_score, compute_health_alert_score, compute_composite, score_to_ipc_phase,
 )
 from .clients.hdx import fetch_health_alerts, _matches_district
 

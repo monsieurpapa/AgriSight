@@ -2,27 +2,40 @@
 API views for satellite data processing.
 """
 
-from rest_framework import generics, status, permissions
+from rest_framework import status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db.models import Avg
 from django.db.models.functions import TruncDate
-from datetime import datetime, timedelta
+from datetime import timedelta
 
+from apps.core.params import days_param, int_param
 from apps.geospatial.models import Region, SatelliteImage, VegetationIndex
 from apps.analytics.models import AgriculturalStressEvent
-from apps.organizations.models import Organization
 from .tasks import (
     process_region_satellite_data,
     ingest_sentinel_data_periodic,
     generate_vegetation_trend_analysis,
-    create_stress_alerts,
     trigger_batch_processing
 )
-from .processors import SatelliteDataProcessor
 from .models import BatchJob
+
+
+def can_access_region(user, region_id):
+    """Administrators reach every region, others only their organization's."""
+    if user.user_type == 'admin':
+        return True
+    return bool(user.organization) and Region.objects.filter(
+        id=region_id, organizations=user.organization
+    ).exists()
+
+
+def region_access_denied():
+    return Response(
+        {'error': 'Access denied to this region'},
+        status=status.HTTP_403_FORBIDDEN
+    )
 
 
 @api_view(['POST'])
@@ -31,7 +44,7 @@ def trigger_satellite_processing(request):
     """
     Trigger satellite data processing for a specific region.
     """
-    region_id = request.data.get('region_id')
+    region_id = int_param(request.data, 'region_id')
     start_date = request.data.get('start_date')
     end_date = request.data.get('end_date')
     
@@ -140,11 +153,12 @@ def get_region_vegetation_data(request, region_id):
                 status=status.HTTP_403_FORBIDDEN
             )
     
+    days_back = days_param(request)
+
     try:
         region = Region.objects.get(id=region_id)
         
         # Get query parameters
-        days_back = int(request.GET.get('days', 30))
         index_type = request.GET.get('index_type')
         
         # Calculate date range
@@ -219,8 +233,8 @@ def generate_trend_analysis(request):
     Generate vegetation trend analysis for a region.
     """
     if request.method == 'GET':
-        region_id = request.GET.get('region_id')
-        days_back = int(request.GET.get('days', 30))
+        region_id = int_param(request.GET, 'region_id')
+        days_back = days_param(request)
 
         user = request.user
         if user.user_type == 'admin':
@@ -264,8 +278,8 @@ def generate_trend_analysis(request):
         trend_data = [trend_map[key] for key in sorted(trend_map.keys())]
         return Response(trend_data)
 
-    region_id = request.data.get('region_id')
-    months_back = request.data.get('months_back', 12)
+    region_id = int_param(request.data, 'region_id')
+    months_back = int_param(request.data, 'months_back', 12, maximum=120)
     
     if not region_id:
         return Response(
@@ -513,7 +527,7 @@ def trigger_batch_processing_view(request):
     """
     Trigger a Batch V2 processing job for a region.
     """
-    region_id = request.data.get('region_id')
+    region_id = int_param(request.data, 'region_id')
     start_date = request.data.get('start_date')
     end_date = request.data.get('end_date')
     
@@ -522,7 +536,10 @@ def trigger_batch_processing_view(request):
             {'error': 'region_id, start_date, and end_date are required'},
             status=status.HTTP_400_BAD_REQUEST
         )
-        
+
+    if not can_access_region(request.user, region_id):
+        return region_access_denied()
+
     try:
         task = trigger_batch_processing.delay(region_id, start_date, end_date)
         return Response({
@@ -543,6 +560,9 @@ def get_region_batch_jobs(request, region_id):
     """
     Get all batch jobs for a specific region.
     """
+    if not can_access_region(request.user, region_id):
+        return region_access_denied()
+
     try:
         jobs = BatchJob.objects.filter(region_id=region_id).order_by('-created_at')
         data = [{
@@ -566,6 +586,9 @@ def get_batch_job_status(request, job_id):
     """
     try:
         job = BatchJob.objects.get(request_id=job_id)
+        if not can_access_region(request.user, job.region_id):
+            # Same answer as an unknown job: do not confirm it exists.
+            raise BatchJob.DoesNotExist
         return Response({
             'request_id': job.request_id,
             'status': job.status,

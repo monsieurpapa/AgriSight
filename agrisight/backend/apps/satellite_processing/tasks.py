@@ -4,10 +4,10 @@ Replaces mock implementations with actual satellite data processing.
 """
 
 from celery import shared_task
-from datetime import datetime, timedelta
+from datetime import timedelta
 import os
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 from django.utils import timezone
 from django.conf import settings
 

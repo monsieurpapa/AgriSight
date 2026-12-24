@@ -176,20 +176,6 @@ class PasswordChangeSerializer(serializers.Serializer):
         return user
 
 
-class SocialLoginSerializer(serializers.Serializer):
-    """
-    Serializer for social login endpoints.
-    """
-    access_token = serializers.CharField(
-        required=True,
-        help_text="Access token from social provider"
-    )
-    code = serializers.CharField(
-        required=False,
-        help_text="Authorization code from social provider"
-    )
-
-
 class CustomLoginSerializer(serializers.Serializer):
     """
     Login serializer that accepts email or username and returns a clear error on failure.

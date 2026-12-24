@@ -4,10 +4,8 @@ Handles authentication and API requests to Sentinel Hub Processing API
 """
 
 import requests
-import json
-import os
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple, Any
+from typing import List, Tuple
 from django.conf import settings
 import logging
 
@@ -32,7 +30,10 @@ class SentinelHubClient:
     
     def _get_access_token(self) -> str:
         """
-        Get OAuth access token via sentinelhub SDK session (handles refresh automatically).
+        Get an OAuth access token from Copernicus Data Space, reusing it until it expires.
+
+        The sentinelhub SDK is not used here: by default it signs in at
+        services.sentinel-hub.com, where these credentials do not exist.
         """
         if self.access_token and self.token_expires_at and datetime.now() < self.token_expires_at:
             return self.access_token
@@ -41,31 +42,11 @@ class SentinelHubClient:
             raise ValueError("Sentinel Hub credentials not configured")
 
         try:
-            from sentinelhub import SHConfig, SentinelHubSession
-            config = SHConfig(
-                sh_client_id=self.client_id,
-                sh_client_secret=self.client_secret,
-            )
-            session = SentinelHubSession(config=config)
-            token_data = session.token
-            self.access_token = token_data["access_token"]
-            expires_in = token_data.get("expires_in", 3600)
-            self.token_expires_at = datetime.now() + timedelta(seconds=expires_in - 60)
-            logger.info("Obtained Sentinel Hub access token via SDK session")
-            return self.access_token
-        except ImportError:
-            # sentinelhub SDK not available — fall back to direct OAuth
-            pass
-        except Exception as e:
-            logger.error("sentinelhub SDK auth failed: %s — retrying with direct OAuth", e)
-
-        # Direct OAuth fallback
-        try:
             response = requests.post(self.oauth_url, data={
                 "grant_type": "client_credentials",
                 "client_id": self.client_id,
                 "client_secret": self.client_secret,
-            })
+            }, timeout=20)
             response.raise_for_status()
             token_data = response.json()
             self.access_token = token_data["access_token"]

@@ -211,7 +211,7 @@ make logs
 ## Support
 
 If you encounter issues:
-1. Check the [Makefile Usage Guide](MAKEFILE_USAGE.md)
+1. [`Makefile`](Makefile) - every target, with a one-line description (`make help`)
 2. Use the alternative batch/PowerShell scripts
 3. Refer to Docker Compose documentation for direct commands
 4. Check the platform logs with `make logs` or `agrisight.bat logs`

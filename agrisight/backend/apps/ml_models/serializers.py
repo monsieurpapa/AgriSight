@@ -121,7 +121,7 @@ class UpdateModelSerializer(serializers.ModelSerializer):
 class StartTrainingSerializer(serializers.Serializer):
     """Serializer for starting model training."""
     
-    training_config = serializers.JSONField(default=dict)
+    training_config = serializers.DictField(default=dict)
     data_sources = serializers.ListField(
         child=serializers.CharField(),
         default=list
@@ -131,14 +131,15 @@ class StartTrainingSerializer(serializers.Serializer):
 class MakePredictionSerializer(serializers.Serializer):
     """Serializer for making model predictions."""
     
-    input_features = serializers.JSONField()
-    region_id = serializers.UUIDField(required=False, allow_null=True)
+    input_features = serializers.DictField(allow_empty=False)
+    region_id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
 
 
 class CompareModelsSerializer(serializers.Serializer):
     """Serializer for comparing multiple models."""
     
     model_ids = serializers.ListField(
-        child=serializers.UUIDField(),
-        min_length=2
+        child=serializers.IntegerField(min_value=1, max_value=2 ** 63 - 1),
+        min_length=2,
+        max_length=20
     )

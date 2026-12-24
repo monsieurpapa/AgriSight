@@ -10,7 +10,6 @@ from unittest.mock import patch, MagicMock
 from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from django.core.files.uploadedfile import SimpleUploadedFile
 
 from apps.geospatial.models import Region, SatelliteImage, VegetationIndex
 from apps.analytics.models import AgriculturalStressEvent
@@ -391,7 +390,6 @@ class SatelliteProcessingViewsTest(TestCase):
     def test_trigger_satellite_processing_success(self):
         """Test successful satellite processing trigger."""
         from django.test import Client
-        from django.urls import reverse
         
         client = Client()
         client.force_login(self.user)

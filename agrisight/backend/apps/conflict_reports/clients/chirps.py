@@ -31,7 +31,7 @@ def fetch_rainfall_anomaly(geometry_geojson: str, start_date: date, end_date: da
     Returns dict with keys: rainfall_mm, deviation_pct, warnings.
     """
     try:
-        from rasterstats import zonal_stats
+        from rasterstats import zonal_stats  # noqa: F401 (availability check)
     except ImportError:
         logger.error("rasterstats not installed")
         return {"rainfall_mm": None, "deviation_pct": None, "warnings": ["CHIRPS: rasterstats not installed"]}

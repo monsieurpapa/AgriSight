@@ -5,6 +5,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
 from django.http import HttpResponse, Http404
 from django.shortcuts import get_object_or_404
+from apps.core.params import int_param
 from .models import Report, Alert
 from .serializers import (
     ReportSerializer, ReportCreateSerializer,
@@ -182,7 +183,7 @@ def unread_alerts_count(request):
 def recent_alerts(request):
     """Get recent alerts for the user's organization."""
     user = request.user
-    limit = int(request.GET.get('limit', 10))
+    limit = int_param(request.GET, 'limit', 10, maximum=100)
     
     if user.user_type == 'admin':
         alerts = Alert.objects.all().select_related('organization', 'read_by').prefetch_related('regions')

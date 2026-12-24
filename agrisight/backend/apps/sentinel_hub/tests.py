@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 from unittest.mock import Mock, patch, MagicMock
-from datetime import datetime, timedelta
+from datetime import datetime
 from django.test import TestCase
 from django.contrib.gis.geos import Polygon
 import requests

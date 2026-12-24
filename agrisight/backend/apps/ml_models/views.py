@@ -6,42 +6,66 @@ from rest_framework import generics, status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
+from django.db.models import Q
+
+from apps.authentication.permissions import IsAdminOrReadOnly
 
 from .models import MLModel, ModelTrainingJob, ModelPrediction, ModelPerformanceMetrics
-from .algorithms import AgriculturalStressDetector, CropClassificationModel, AnomalyDetectionModel
+from .serializers import (
+    CompareModelsSerializer,
+    CreateModelSerializer,
+    MakePredictionSerializer,
+    MLModelSerializer,
+    ModelPredictionSerializer,
+    ModelTrainingJobSerializer,
+    StartTrainingSerializer,
+    UpdateModelSerializer,
+)
 from .tasks import train_model_task, make_prediction_task
 
 
+def visible_models(user):
+    """Models the user may see: all for admins, else their own and their organization's."""
+    if user.user_type == 'admin':
+        return MLModel.objects.all()
+    own = Q(created_by=user)
+    if user.organization:
+        own |= Q(applicable_regions__organizations=user.organization)
+    return MLModel.objects.filter(own).distinct()
+
+
 class MLModelListCreateView(generics.ListCreateAPIView):
-    """List and create ML models."""
-    
-    permission_classes = [permissions.IsAuthenticated]
-    
+    """List ML models; administrators can create them."""
+
+    permission_classes = [IsAdminOrReadOnly]
+
     def get_queryset(self):
-        user = self.request.user
-        if user.user_type == 'admin':
-            return MLModel.objects.all()
-        elif user.organization:
-            return MLModel.objects.filter(applicable_regions__organizations=user.organization).distinct()
-        return MLModel.objects.none()
-    
+        return visible_models(self.request.user).order_by('-created_at')
+
+    def get_serializer_class(self):
+        return CreateModelSerializer if self.request.method == 'POST' else MLModelSerializer
+
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
 
 class MLModelDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """Retrieve, update, or delete a specific ML model."""
-    
-    permission_classes = [permissions.IsAuthenticated]
-    queryset = MLModel.objects.all()
+    """Retrieve an ML model; administrators can update or delete it."""
+
+    permission_classes = [IsAdminOrReadOnly]
+
+    def get_queryset(self):
+        return visible_models(self.request.user)
+
+    def get_serializer_class(self):
+        return UpdateModelSerializer if self.request.method in ('PUT', 'PATCH') else MLModelSerializer
 
 
 @api_view(['POST'])
 @permission_classes([permissions.IsAuthenticated])
 def start_model_training(request, pk):
     """Start training a new model."""
-    model = get_object_or_404(MLModel, pk=pk)
+    model = get_object_or_404(visible_models(request.user), pk=pk)
     
     # Check permissions
     if request.user.user_type != 'admin' and model.created_by != request.user:
@@ -51,8 +75,10 @@ def start_model_training(request, pk):
         )
     
     # Start training job
-    training_config = request.data.get('training_config', {})
-    data_sources = request.data.get('data_sources', [])
+    payload = StartTrainingSerializer(data=request.data)
+    payload.is_valid(raise_exception=True)
+    training_config = payload.validated_data['training_config']
+    data_sources = payload.validated_data['data_sources']
     
     # Create training job
     training_job = ModelTrainingJob.objects.create(
@@ -78,7 +104,7 @@ def start_model_training(request, pk):
 @permission_classes([permissions.IsAuthenticated])
 def make_prediction(request, pk):
     """Make predictions using a trained model."""
-    model = get_object_or_404(MLModel, pk=pk)
+    model = get_object_or_404(visible_models(request.user), pk=pk)
     
     if not model.is_deployed:
         return Response(
@@ -87,14 +113,10 @@ def make_prediction(request, pk):
         )
     
     # Get input features
-    input_features = request.data.get('input_features', {})
-    region_id = request.data.get('region_id')
-    
-    if not input_features:
-        return Response(
-            {'error': 'input_features are required'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    payload = MakePredictionSerializer(data=request.data)
+    payload.is_valid(raise_exception=True)
+    input_features = payload.validated_data['input_features']
+    region_id = payload.validated_data.get('region_id')
     
     # Start prediction task
     task = make_prediction_task.delay(str(model.id), input_features, region_id)
@@ -109,7 +131,7 @@ def make_prediction(request, pk):
 @permission_classes([permissions.IsAuthenticated])
 def get_model_performance(request, pk):
     """Get model performance metrics."""
-    model = get_object_or_404(MLModel, pk=pk)
+    model = get_object_or_404(visible_models(request.user), pk=pk)
     
     # Get recent performance metrics
     metrics = ModelPerformanceMetrics.objects.filter(model=model).order_by('-evaluation_date')[:10]
@@ -139,6 +161,7 @@ class TrainingJobListView(generics.ListAPIView):
     """List training jobs."""
     
     permission_classes = [permissions.IsAuthenticated]
+    serializer_class = ModelTrainingJobSerializer
     
     def get_queryset(self):
         user = self.request.user
@@ -149,10 +172,11 @@ class TrainingJobListView(generics.ListAPIView):
 
 
 class TrainingJobDetailView(generics.RetrieveAPIView):
-    """Get training job details."""
+    """Get one training job, within the same limits as the list."""
     
     permission_classes = [permissions.IsAuthenticated]
-    queryset = ModelTrainingJob.objects.all()
+    serializer_class = ModelTrainingJobSerializer
+    get_queryset = TrainingJobListView.get_queryset
 
 
 @api_view(['GET'])
@@ -193,6 +217,7 @@ class PredictionListView(generics.ListAPIView):
     """List model predictions."""
     
     permission_classes = [permissions.IsAuthenticated]
+    serializer_class = ModelPredictionSerializer
     
     def get_queryset(self):
         user = self.request.user
@@ -205,29 +230,26 @@ class PredictionListView(generics.ListAPIView):
 
 
 class PredictionDetailView(generics.RetrieveAPIView):
-    """Get prediction details."""
+    """Get one prediction, within the same limits as the list."""
     
     permission_classes = [permissions.IsAuthenticated]
-    queryset = ModelPrediction.objects.all()
+    serializer_class = ModelPredictionSerializer
+    get_queryset = PredictionListView.get_queryset
 
 
 @api_view(['POST'])
 @permission_classes([permissions.IsAuthenticated])
 def compare_models(request):
     """Compare performance of multiple models."""
-    model_ids = request.data.get('model_ids', [])
-    
-    if len(model_ids) < 2:
-        return Response(
-            {'error': 'At least 2 model IDs are required for comparison'},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+    payload = CompareModelsSerializer(data=request.data)
+    payload.is_valid(raise_exception=True)
+    model_ids = payload.validated_data['model_ids']
     
     comparison_data = []
     
     for model_id in model_ids:
         try:
-            model = MLModel.objects.get(id=model_id)
+            model = visible_models(request.user).get(id=model_id)
             
             # Get recent performance metrics
             latest_metrics = ModelPerformanceMetrics.objects.filter(
@@ -264,7 +286,7 @@ def compare_models(request):
 @permission_classes([permissions.IsAuthenticated])
 def get_feature_importance(request, model_id):
     """Get feature importance for a specific model."""
-    model = get_object_or_404(MLModel, id=model_id)
+    model = get_object_or_404(visible_models(request.user), id=model_id)
     
     # Check permissions
     if request.user.user_type != 'admin' and model.created_by != request.user:

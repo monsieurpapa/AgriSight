@@ -13,7 +13,7 @@ export const useWebSocketContext = () => {
 };
 
 export const WebSocketProvider = ({ children }) => {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [realTimeData, setRealTimeData] = useState({
     stressEvents: [],
@@ -35,7 +35,7 @@ export const WebSocketProvider = ({ children }) => {
   }
 
   // Only connect WebSocket if authenticated
-  const { isConnected, error, sendMessage, lastMessage } = useWebSocket(
+  const { isConnected, error, sendMessage } = useWebSocket(
     isAuthenticated ? wsUrl : null,
     {
       authToken: null, // Session cookies are used via AuthMiddlewareStack

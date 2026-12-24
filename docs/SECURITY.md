@@ -50,8 +50,6 @@ Only the current `main` branch, which is what the live demo runs, receives secur
 | Start-up guard | The app refuses to start outside debug mode with the default `SECRET_KEY` |
 | API keys | Stored as SHA-256 hashes and shown once. **No endpoint accepts them for sign-in yet** |
 
-Older documents, including `ARCHITECTURE.md` and the README, still describe "JWT-in-Cookies". That is out of date; this page is correct.
-
 ## 4. Access rules
 
 ### Roles

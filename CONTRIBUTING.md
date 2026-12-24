@@ -21,8 +21,7 @@ Please be respectful and professional in all interactions within the AgriSight c
 3. Start dev server: `pnpm dev`.
 
 ## 🌿 Branching Strategy
-- `main`: Production-ready code.
-- `develop`: Integration branch for features.
+- `main`: Production-ready code. Every merge deploys the hosted demo.
 - `feature/*`: New features and enhancements.
 - `bugfix/*`: Critical bug fixes.
 
@@ -30,21 +29,22 @@ Please be respectful and professional in all interactions within the AgriSight c
 
 ### Python (Backend)
 - Follow **PEP 8** style guidelines.
-- Use **Flake8** for linting.
+- CI rejects unused imports and undefined names (`ruff`).
+- Tests must not reach the network: the test runner blocks it, so mock external services.
 - Every new feature must include a corresponding test case in `tests.py`.
 
 ### JavaScript/React (Frontend)
-- Utilize **ESLint** and **Prettier**.
-- Components should be functional and follow React 19 best practices.
+- **ESLint** errors fail CI, and so does going over the bundle budget in `frontend/scripts/check-bundle.mjs`.
+- Components should be functional and follow React 18 best practices.
 - Use **Radix UI** primitives for accessible components.
 
 ## 🚀 Pull Request Process
 
-1. Fork the repo and create your branch from `develop`.
+1. Fork the repo and create your branch from `main`.
 2. If you've added code that should be tested, add tests.
-3. Ensure the test suite passes (`pytest` and `vitest`).
+3. Ensure the test suite passes (`python manage.py test` and `pnpm test:run`).
 4. Update the documentation if you've changed functionality.
-5. Issue a Pull Request against the `develop` branch.
+5. Issue a Pull Request against the `main` branch.
 6. A maintainer will review your PR and provide feedback.
 
 ## 📝 Commit Messages

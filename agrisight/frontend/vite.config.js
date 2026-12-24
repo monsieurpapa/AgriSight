@@ -94,16 +94,11 @@ export default defineConfig({
         // Manual chunk configuration for better caching
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-ui': ['lucide-react'],
-          'vendor-forms': ['react-hook-form'],
           'vendor-queries': ['@tanstack/react-query'],
-          'vendor-other': ['axios', 'clsx', 'class-variance-authority'],
+          'vendor-other': ['axios', 'class-variance-authority'],
         },
       },
     },
-
-    // Optimize build performance
-    minify: false, // Disable minification to debug build failure
 
     // CSS code splitting
     cssCodeSplit: true,

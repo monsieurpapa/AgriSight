@@ -17,6 +17,12 @@ class RegionSerializer(GeoFeatureModelSerializer):
         ]
         read_only_fields = ['id', 'area_hectares', 'created_at', 'updated_at']
     
+    def to_internal_value(self, data):
+        # GeoFeatureModelSerializer assumes a well-formed GeoJSON Feature here.
+        if 'properties' in data and not isinstance(data['properties'], dict):
+            raise serializers.ValidationError({'properties': ['Must be a JSON object.']})
+        return super().to_internal_value(data)
+
     def get_organization_count(self, obj):
         """Get the number of organizations with access to this region."""
         return obj.organizations.count()

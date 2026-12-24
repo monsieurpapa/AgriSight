@@ -13,8 +13,6 @@ import { cn } from '../../lib/utils';
  * - Smooth animations
  */
 const ErrorNotification = ({ error, onDismiss }) => {
-  if (!error) return null;
-
   const { severity, message, type, status } = error;
 
   // Determine icon and colors based on severity

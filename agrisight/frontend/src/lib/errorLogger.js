@@ -154,7 +154,7 @@ class ErrorLogger {
       if (!sessionStorage) return [];
       const logs = sessionStorage.getItem('errorLogs');
       return logs ? JSON.parse(logs) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -336,54 +336,4 @@ export function setupGlobalErrorHandlers() {
       }
     });
   }
-}
-
-/**
- * Create an error logger wrapper for React Error Boundary
- */
-export function createErrorBoundaryLogger() {
-  return {
-    captureException: (error, context = {}) => {
-      errorLogger.logError(error, {
-        type: 'REACT_ERROR_BOUNDARY',
-        componentStack: context.componentStack,
-        ...context,
-      });
-    },
-
-    captureMessage: (message, level = LOG_LEVELS.ERROR) => {
-      errorLogger.log(message, level);
-    },
-  };
-}
-
-/**
- * Create API call logger
- */
-export function createAPILogger() {
-  return {
-    logRequest: (config) => {
-      errorLogger.debug('API Request', {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        params: config.params,
-      });
-    },
-
-    logResponse: (response) => {
-      errorLogger.debug('API Response', {
-        status: response.status,
-        url: response.config.url,
-        duration: response.duration,
-      });
-    },
-
-    logError: (error) => {
-      errorLogger.logError(error, {
-        type: 'API_ERROR',
-        status: error.status,
-        url: error.url,
-      });
-    },
-  };
 }

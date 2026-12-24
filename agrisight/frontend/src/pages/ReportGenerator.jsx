@@ -6,22 +6,6 @@ import { Button } from '../components/ui/button';
 import { FileText, Download, RefreshCcw, AlertTriangle } from 'lucide-react';
 import { listFromResponse } from '../lib/geojson';
 
-const PHASE_COLORS = {
-  'Phase 1': 'bg-green-100 text-green-800',
-  'Phase 2': 'bg-yellow-100 text-yellow-800',
-  'Phase 3': 'bg-orange-100 text-orange-800',
-  'Phase 4': 'bg-red-100 text-red-800',
-  'Phase 5': 'bg-red-700 text-white',
-  'data_unavailable': 'bg-gray-100 text-gray-500 italic',
-};
-
-function phaseClass(phase) {
-  for (const key of Object.keys(PHASE_COLORS)) {
-    if (phase && phase.startsWith(key)) return PHASE_COLORS[key];
-  }
-  return PHASE_COLORS['data_unavailable'];
-}
-
 function formatDate(d) {
   return d ? new Date(d).toLocaleDateString() : '—';
 }

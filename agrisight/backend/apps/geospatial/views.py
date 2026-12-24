@@ -7,8 +7,7 @@ from django.contrib.gis.geos import Point
 from django.contrib.gis.measure import Distance
 from django.db.models import Avg
 from apps.authentication.permissions import (
-    CanViewData, CanManageRegions, CanViewAllRegions, CanManageOrganizations,
-    user_has_permission
+    CanViewData, user_has_permission
 )
 from .models import Region, RegionAccess, SatelliteImage, VegetationIndex, Crop, CropMapping
 from .serializers import (
