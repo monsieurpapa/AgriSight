@@ -286,6 +286,7 @@ if _FRONTEND_ORIGIN.startswith('https://') and _FRONTEND_ORIGIN not in CSRF_TRUS
 
 # Django Allauth Configuration
 AUTHENTICATION_BACKENDS = [
+    'apps.authentication.login_limits.LoginLimitBackend',  # must stay first
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -429,6 +430,10 @@ HDX_BASE_URL = config('HDX_BASE_URL', default='https://data.humdata.org/api/3/ac
 # shared cache so they are consistent across gunicorn workers and restarts.
 API_RATE_LIMIT_REQUESTS = config('API_RATE_LIMIT_REQUESTS', default=1000, cast=int)
 API_RATE_LIMIT_WINDOW_SECONDS = config('API_RATE_LIMIT_WINDOW_SECONDS', default=3600, cast=int)
+
+# Failed sign-ins allowed per account and per window (apps/authentication/login_limits.py)
+LOGIN_FAILURE_LIMIT = config('LOGIN_FAILURE_LIMIT', default=10, cast=int)
+LOGIN_FAILURE_WINDOW_SECONDS = config('LOGIN_FAILURE_WINDOW_SECONDS', default=3600, cast=int)
 # Number of reverse proxies in front of Django. Leave 0 unless X-Forwarded-For is
 # set by a proxy you control; otherwise clients could spoof their IP.
 API_RATE_LIMIT_TRUSTED_PROXIES = config('API_RATE_LIMIT_TRUSTED_PROXIES', default=0, cast=int)

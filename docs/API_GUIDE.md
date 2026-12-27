@@ -53,6 +53,7 @@ Regions are GeoJSON: `results` is a `FeatureCollection`, and each feature keeps 
 
 ### Rate limiting
 - **Default**: 1,000 `/api/` requests per hour per IP. Change it with `API_RATE_LIMIT_REQUESTS` and `API_RATE_LIMIT_WINDOW_SECONDS`.
+- **Failed sign-ins**: 10 per account per hour, over the login form and HTTP Basic together. Then the account refuses new sign-ins until an hour after the first failure; the login endpoint answers 429, Basic answers as for a wrong password. Signing in or resetting the password clears the count. Change it with `LOGIN_FAILURE_LIMIT` and `LOGIN_FAILURE_WINDOW_SECONDS`.
 - Password resets are limited to 3 per hour per IP.
 
 ## 📖 Interactive Documentation

@@ -43,6 +43,7 @@ Only the current `main` branch, which is what the live demo runs, receives secur
 | Passwords | Stored as salted one-way hashes by Django |
 | API default | Sign-in required unless a view explicitly allows public access |
 | Request limits | A general per-address API limit, plus stricter limits on selected account endpoints |
+| Failed sign-ins | 10 per account per hour, wherever a password is checked. Open sessions are not affected |
 | Browser headers | Content-Security-Policy, no framing, `nosniff`, referrer and permissions policies |
 | Live updates | WebSocket connections require a signed-in session |
 | Errors | Outside debug mode, unhandled API errors return a generic message |

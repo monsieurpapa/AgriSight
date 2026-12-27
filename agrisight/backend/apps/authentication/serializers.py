@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from rest_framework.exceptions import Throttled
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from allauth.account.models import EmailAddress
@@ -6,6 +7,7 @@ from dj_rest_auth.registration.serializers import RegisterSerializer
 from dj_rest_auth.serializers import UserDetailsSerializer, PasswordResetSerializer
 from allauth.account.adapter import get_adapter
 from allauth.account.utils import setup_user_email
+from .login_limits import record_failure, seconds_until_allowed
 
 User = get_user_model()
 
@@ -193,6 +195,15 @@ class CustomLoginSerializer(serializers.Serializer):
         if not email and not username:
             raise serializers.ValidationError({'non_field_errors': ['Email or username is required.']})
 
+        wait = seconds_until_allowed(email, username)
+        if wait:
+            minutes = -(-wait // 60)
+            locked = Throttled(detail=(
+                'Too many failed sign-in attempts for this account. '
+                f'Try again in {minutes} minute{"" if minutes == 1 else "s"}, or reset your password.'))
+            locked.wait = wait  # sets Retry-After; passed above, DRF would append it to the text
+            raise locked
+
         user = None
         if email:
             user = User.objects.filter(email__iexact=email).first()
@@ -211,6 +222,7 @@ class CustomLoginSerializer(serializers.Serializer):
                 user = None
 
         if not user:
+            record_failure(email, username)
             raise serializers.ValidationError({'non_field_errors': ['Unable to log in with provided credentials.']})
 
         if not user.is_active:

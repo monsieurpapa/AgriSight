@@ -27,4 +27,10 @@ class AuthenticationConfig(AppConfig):
     verbose_name = 'Authentication'
 
     def ready(self):
+        from django.contrib.auth.signals import user_logged_in, user_login_failed
+
+        from . import login_limits
+
+        user_login_failed.connect(login_limits.count_failed_login, dispatch_uid='authentication.count_failed_login')
+        user_logged_in.connect(login_limits.clear_failures, dispatch_uid='authentication.clear_failures')
         post_migrate.connect(sync_site, dispatch_uid='authentication.sync_site')
