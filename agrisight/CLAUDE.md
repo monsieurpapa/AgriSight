@@ -86,7 +86,7 @@ Django 4.2.7 + DRF + GeoDjango + Channels (WebSockets). 12 custom apps under `ba
 
 | App | Responsibility |
 |-----|---------------|
-| `authentication` | Session auth, OAuth2 (Google/Facebook/GitHub), rate-limited password reset (3/hour) |
+| `authentication` | Session auth, OAuth2 (Google/Facebook/GitHub), rate-limited password reset (3/hour), failed sign-ins limited per account (`login_limits.py`) |
 | `users` | Custom `AbstractUser` with `user_type` (admin/humanitarian/cooperative/government/researcher) |
 | `organizations` | Multi-tenant — most models have an org FK |
 | `geospatial` | `Region` (MultiPolygonField), `SatelliteImage`, `VegetationIndex` GeoDjango models |
