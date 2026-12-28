@@ -309,7 +309,7 @@ class SatelliteProcessingTasksTest(TestCase):
     def test_create_stress_alerts_task(self):
         """Test stress alert creation task."""
         # Create a stress event
-        stress_event = AgriculturalStressEvent.objects.create(
+        AgriculturalStressEvent.objects.create(
             region=self.region,
             detection_date=timezone.now().date(),
             stress_type='water',

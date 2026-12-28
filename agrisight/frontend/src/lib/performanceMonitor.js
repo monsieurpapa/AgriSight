@@ -222,8 +222,6 @@ if (import.meta.env.DEV) {
   window.performanceMonitor = performanceMonitor;
 }
 
-export default performanceMonitor;
-
 /**
  * Monitor Web Vitals
  */

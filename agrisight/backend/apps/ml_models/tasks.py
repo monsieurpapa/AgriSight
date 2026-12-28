@@ -217,9 +217,6 @@ def make_prediction_task(self, model_id: str, input_features: Dict[str, Any], re
             }
         
         # Create prediction record
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-        
         prediction = ModelPrediction.objects.create(
             model=model,
             input_features=input_features,

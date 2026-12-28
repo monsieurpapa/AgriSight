@@ -11,7 +11,7 @@ import React, { createContext, useContext, useCallback, useReducer } from 'react
  */
 
 // Error types and severities
-export const ERROR_TYPES = {
+const ERROR_TYPES = {
   NETWORK: 'NETWORK',
   TIMEOUT: 'TIMEOUT',
   AUTH: 'AUTH',
@@ -236,7 +236,7 @@ export const useError = () => {
 /**
  * Categorize error based on type and status
  */
-export const categorizeError = (error) => {
+const categorizeError = (error) => {
   if (!error) {
     return {
       type: ERROR_TYPES.UNKNOWN,
@@ -327,5 +327,3 @@ export const categorizeError = (error) => {
     status: null,
   };
 };
-
-export default ErrorContext;

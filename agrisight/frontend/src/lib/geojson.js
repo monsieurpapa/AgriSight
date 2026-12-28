@@ -60,7 +60,7 @@ export const featureCollectionFromResponse = (response) => {
  * All [lng, lat] positions in a GeoJSON geometry (Point, Polygon,
  * MultiPolygon, ...), at any nesting depth.
  */
-export const geometryPositions = (geometry) => {
+const geometryPositions = (geometry) => {
   if (!geometry) return [];
   if (geometry.type === 'GeometryCollection') {
     return (geometry.geometries || []).flatMap(geometryPositions);

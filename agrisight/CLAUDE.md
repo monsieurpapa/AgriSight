@@ -32,13 +32,10 @@ make createsuperuser
 make test             # backend unit tests
 make test-backend-full
 make test-frontend    # vitest
-make test-coverage
 
-# Linting / formatting
-make lint-backend     # flake8
+# Linting
+make lint-backend     # ruff, same rules as CI
 make lint-frontend    # eslint
-make format-backend   # black + isort
-make format-frontend  # prettier
 
 # Celery
 make celery-worker
@@ -65,7 +62,7 @@ cd backend && python ../scripts/fuzz_api.py --only regions
 
 Running a single Vitest test:
 ```bash
-docker-compose exec frontend pnpm vitest run src/test/<file>.test.jsx
+cd frontend && pnpm exec vitest run src/test/<file>.test.jsx
 ```
 
 ## Architecture

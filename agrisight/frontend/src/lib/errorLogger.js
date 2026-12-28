@@ -11,7 +11,7 @@
 import apiClient from './apiClient';
 
 // Log levels
-export const LOG_LEVELS = {
+const LOG_LEVELS = {
   DEBUG: 'DEBUG',
   INFO: 'INFO',
   WARN: 'WARN',
@@ -296,8 +296,6 @@ const errorLogger = new ErrorLogger();
 if (import.meta.env.DEV) {
   window.errorLogger = errorLogger;
 }
-
-export default errorLogger;
 
 /**
  * Global error handler for uncaught errors

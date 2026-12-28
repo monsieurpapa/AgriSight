@@ -1,7 +1,7 @@
 # AgriSight Platform Makefile
 # Comprehensive maintenance and operations commands
 
-.PHONY: help build up down restart logs clean test lint format migrate collectstatic createsuperuser shell backup restore health-check run-services test-backend-full test-frontend down-clean test-db-reset
+.PHONY: help build up down restart logs clean test migrate collectstatic createsuperuser shell backup restore health-check run-services test-backend-full test-frontend down-clean test-db-reset
 
 # Default target
 help: ## Show this help message
@@ -124,31 +124,17 @@ test: ## Run all tests
 test-backend-full: ## Run full backend test suite (alias for test)
 	docker-compose exec backend python manage.py test
 
-test-frontend: ## Run frontend test suite
-	docker-compose exec frontend npm run test:run
+test-frontend: ## Run frontend test suite (needs pnpm on this machine)
+	cd frontend && pnpm run test:run
 
 test-db-reset: ## Drop the Django test database if it exists
 	docker-compose exec -T postgres psql -U agrisight_user -d postgres -c "DROP DATABASE IF EXISTS test_agrisight;"
 
-test-coverage: ## Run tests with coverage
-	docker-compose exec backend coverage run --source='.' manage.py test
-	docker-compose exec backend coverage report
-	docker-compose exec backend coverage html
+lint-backend: ## Lint backend code, as CI does (needs uv on this machine)
+	cd backend && uvx ruff@0.9.10 check --select F401,F811,F821 --exclude '**/migrations/*,**/__init__.py' agrisight apps ../scripts
 
-lint-backend: ## Lint backend code
-	docker-compose exec backend flake8 .
-	docker-compose exec backend black --check .
-	docker-compose exec backend isort --check-only .
-
-lint-frontend: ## Lint frontend code
-	docker-compose exec frontend npm run lint
-
-format-backend: ## Format backend code
-	docker-compose exec backend black .
-	docker-compose exec backend isort .
-
-format-frontend: ## Format frontend code
-	docker-compose exec frontend npm run format
+lint-frontend: ## Lint frontend code (needs pnpm on this machine)
+	cd frontend && pnpm run lint
 
 # Celery Operations
 celery-worker: ## Start Celery worker
@@ -188,11 +174,10 @@ restore-db: ## Restore database from backup (usage: make restore-db BACKUP_FILE=
 # Security and Maintenance
 security-check: ## Run security checks
 	docker-compose exec backend python manage.py check --deploy
-	docker-compose exec backend safety check
 
 update-deps: ## Update Python dependencies
 	docker-compose exec backend pip list --outdated
-	docker-compose exec frontend npm outdated
+	cd frontend && pnpm outdated
 
 clean-docker: ## Clean Docker system (removes unused containers, networks, images)
 	docker system prune -f
@@ -205,16 +190,6 @@ clean-all: ## Clean everything (DANGEROUS - removes all containers, images, volu
 	docker-compose down -v
 	docker system prune -af
 	docker volume prune -f
-
-# Production Operations
-prod-build: ## Build for production
-	docker-compose -f docker-compose.yml -f docker-compose.prod.yml build
-
-prod-up: ## Start production services
-	docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-
-prod-down: ## Stop production services
-	docker-compose -f docker-compose.yml -f docker-compose.prod.yml down
 
 # Monitoring and Debugging
 monitor: ## Monitor all services
@@ -230,12 +205,6 @@ monitor: ## Monitor all services
 		docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}\t{{.BlockIO}}"; \
 		sleep 5; \
 	done
-
-debug-backend: ## Debug backend service
-	docker-compose exec backend python manage.py runserver 0.0.0.0:8000 --settings=agrisight.settings_debug
-
-debug-frontend: ## Debug frontend service
-	docker-compose exec frontend npm run dev
 
 # API Testing
 test-api: ## Test API endpoints

@@ -132,9 +132,9 @@ make migrate
 # Create superuser
 make createsuperuser
 
-# Format code
-make format-backend
-make format-frontend
+# Lint code (needs uv and pnpm on this machine)
+make lint-backend
+make lint-frontend
 ```
 
 ### Maintenance Commands

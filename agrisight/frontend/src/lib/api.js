@@ -314,58 +314,6 @@ export const usersAPI = {
   }
 };
 
-// ML Models API
-export const mlModelsAPI = {
-  getModels(params = {}) {
-    const queryParams = new URLSearchParams(params).toString();
-    return get(`/api/v1/ml-models/models/${queryParams ? '?' + queryParams : ''}`);
-  },
-  getModel(id) {
-    return get(`/api/v1/ml-models/models/${id}/`);
-  },
-  createModel(payload) {
-    return post('/api/v1/ml-models/models/', payload);
-  },
-  updateModel(id, payload) {
-    return put(`/api/v1/ml-models/models/${id}/`, payload);
-  },
-  deleteModel(id) {
-    return del(`/api/v1/ml-models/models/${id}/`);
-  },
-  startTraining(id) {
-    return post(`/api/v1/ml-models/models/${id}/train/`);
-  },
-  makePrediction(id, payload) {
-    return post(`/api/v1/ml-models/models/${id}/predict/`, payload);
-  },
-  getModelPerformance(id) {
-    return get(`/api/v1/ml-models/models/${id}/performance/`);
-  },
-  getTrainingJobs(params = {}) {
-    const queryParams = new URLSearchParams(params).toString();
-    return get(`/api/v1/ml-models/training-jobs/${queryParams ? '?' + queryParams : ''}`);
-  },
-  getTrainingJob(id) {
-    return get(`/api/v1/ml-models/training-jobs/${id}/`);
-  },
-  getTrainingStatus(id) {
-    return get(`/api/v1/ml-models/training-jobs/${id}/status/`);
-  },
-  getPredictions(params = {}) {
-    const queryParams = new URLSearchParams(params).toString();
-    return get(`/api/v1/ml-models/predictions/${queryParams ? '?' + queryParams : ''}`);
-  },
-  getPrediction(id) {
-    return get(`/api/v1/ml-models/predictions/${id}/`);
-  },
-  compareModels(payload) {
-    return post('/api/v1/ml-models/compare-models/', payload);
-  },
-  getFeatureImportance(modelId) {
-    return get(`/api/v1/ml-models/feature-importance/${modelId}/`);
-  }
-};
-
 // API Keys and Logs API
 export const apiKeysAPI = {
   getAPIKeys(params = {}) {
@@ -392,20 +340,3 @@ export const apiKeysAPI = {
     return get(`/api/v1/api-keys/logs/${queryParams ? '?' + queryParams : ''}`);
   }
 };
-
-export default {
-  regionsAPI,
-  alertsAPI,
-  reportsAPI,
-  conflictReportsAPI,
-  organizationsAPI,
-  satelliteProcessingAPI,
-  analyticsAPI,
-  geospatialAPI,
-  dashboardAPI,
-  usersAPI,
-  mlModelsAPI,
-  apiKeysAPI,
-};
-
-

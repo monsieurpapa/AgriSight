@@ -185,7 +185,6 @@ class CustomLoginSerializer(serializers.Serializer):
     password = serializers.CharField(trim_whitespace=False)
 
     def validate(self, attrs):
-        request = self.context.get('request')
         email = (attrs.get('email') or '').strip()
         username = (attrs.get('username') or '').strip()
         password = attrs.get('password')

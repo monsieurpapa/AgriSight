@@ -65,5 +65,5 @@ docker-compose up -d --no-deps --build backend frontend
 
 ## 📅 Maintenance Schedule
 - **Weekly**: Check Flower for stuck tasks.
-- **Monthly**: Review security advisories for dependencies (`npm audit`, `safety`).
+- **Monthly**: Review security advisories for dependencies (`pnpm audit` in `frontend/`; `uvx pip-audit -r requirements.txt --no-deps --disable-pip` in `backend/`).
 - **Quarterly**: DB index optimization and archival of old satellite imagery metadata.

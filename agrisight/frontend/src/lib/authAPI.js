@@ -100,5 +100,3 @@ export const authAPI = {
     return { user };
   },
 };
-
-export default authAPI;
