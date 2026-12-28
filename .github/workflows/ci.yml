@@ -43,16 +43,10 @@ jobs:
           # Rebuilding the man-page index after each install takes longer than the install.
           echo 'set man-db/auto-update false' | sudo debconf-communicate >/dev/null
           sudo dpkg-reconfigure man-db
-          # Skip dpkg's disk syncs: this machine is thrown away after the run.
-          echo force-unsafe-io | sudo tee /etc/dpkg/dpkg.cfg.d/unsafe-io >/dev/null
-          install() {
-            sudo apt-get install -y --no-install-recommends \
-              gdal-bin libgdal-dev libgeos-dev libproj-dev \
-              libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libffi-dev
-          }
-          # Refreshing the package lists takes 12-16 s. The ones in the runner
-          # image normally work; refresh only if a package has moved since.
-          install || { sudo apt-get update; install; }
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gdal-bin libgdal-dev libgeos-dev libproj-dev \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libffi-dev
 
       - uses: actions/setup-python@v5
         with:

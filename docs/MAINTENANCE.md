@@ -43,3 +43,7 @@ Seven jobs keep the code healthy. They run together once a week and end in **one
 - `backend/agrisight/utils.js` is an Earth Engine research script by another author. The app does not use it, but it is copied into the Docker image; `googleearthengine/` would suit it better.
 - 24 methods in `frontend/src/lib/api.js` have no screen yet. They are not in the way, but nothing tests them.
 - `prototype/` contains a Windows virtual environment, and `sentinelhub/` 58 MB of notebook caches.
+
+## Tried without success
+
+- **CI, 28 December 2026:** installing system packages without `apt-get update`. The package lists in the runner image are weeks old, so downloads fail and the refresh runs anyway.
