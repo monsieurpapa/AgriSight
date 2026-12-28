@@ -128,5 +128,3 @@ export const ErrorNotificationStack = () => {
     </div>
   );
 };
-
-export default ErrorNotification;

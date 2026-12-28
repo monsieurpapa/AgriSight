@@ -92,8 +92,8 @@ http.interceptors.request.use(
 // 4x when the server returned 500).
 // 500 is excluded: it is usually a deterministic server bug, and retrying only
 // delays the error the user needs to see.
-export const RETRYABLE_STATUSES = [408, 429, 502, 503, 504];
-export const MAX_RETRIES = 3;
+const RETRYABLE_STATUSES = [408, 429, 502, 503, 504];
+const MAX_RETRIES = 3;
 const MAX_RETRY_DELAY_MS = 8000;
 
 export const shouldRetryRequest = (config, status, attempt) =>
@@ -337,35 +337,6 @@ const apiClient = {
     csrfToken = response.data.csrfToken;
     return csrfToken;
   }
-};
-
-// Utility functions for error handling
-export const isNetworkError = (error) => {
-  return error.type === 'NETWORK_ERROR' || error.status === 0;
-};
-
-export const isTimeoutError = (error) => {
-  return error.type === 'TIMEOUT' || error.code === 'ECONNABORTED';
-};
-
-export const isAuthError = (error) => {
-  return error.status === 401 || error.status === 403;
-};
-
-export const isServerError = (error) => {
-  return error.status >= 500 && error.status < 600;
-};
-
-export const isClientError = (error) => {
-  return error.status >= 400 && error.status < 500;
-};
-
-export const getErrorMessage = (error) => {
-  if (typeof error === 'string') return error;
-  if (error?.message) return error.message;
-  if (error?.response?.data?.message) return error.response.data.message;
-  if (error?.response?.data?.detail) return error.response.data.detail;
-  return 'An unexpected error occurred';
 };
 
 export default apiClient;

@@ -234,9 +234,6 @@ pnpm test
 
 # Lint code
 pnpm lint
-
-# Format code
-pnpm format
 ```
 
 ### 4. Backend Development
@@ -251,10 +248,8 @@ python manage.py runserver
 # Run tests
 python manage.py test
 
-# Check code quality
-pylint apps/
-black apps/
-isort apps/
+# Check code quality, as CI does (from backend/, needs uv)
+uvx ruff@0.9.10 check --select F401,F811,F821 --exclude '**/migrations/*,**/__init__.py' agrisight apps ../scripts
 ```
 
 ## Code Standards
@@ -262,16 +257,7 @@ isort apps/
 ### Python/Django Standards
 
 #### Code Style
-```python
-# Use Black for formatting
-black apps/
-
-# Use isort for import sorting
-isort apps/
-
-# Use pylint for linting
-pylint apps/
-```
+Follow PEP 8. CI rejects unused imports and undefined names (`make lint-backend`); no formatter is set up.
 
 #### Django Best Practices
 ```python
@@ -314,11 +300,8 @@ class StressEventSerializer(serializers.ModelSerializer):
 
 #### Code Style
 ```javascript
-// Use Prettier for formatting
-prettier --write src/
-
-// Use ESLint for linting
-eslint src/
+// Use ESLint for linting; no formatter is set up
+pnpm lint
 
 // Use TypeScript for type safety
 // (when implemented)
@@ -544,12 +527,12 @@ describe('API Integration', () => {
 ```bash
 # Backend tests
 docker-compose exec backend python manage.py test
-docker-compose exec backend python manage.py test apps.analytics.tests.StressEventModelTest
+docker-compose exec backend python manage.py test apps.analytics.tests.AnalyticsSummaryTests
 
 # Frontend tests
 cd frontend
 pnpm test
-pnpm test -- --coverage
+pnpm test:run   # once, without watching
 
 # End-to-end tests
 python test_new_features.py

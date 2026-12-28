@@ -4,7 +4,7 @@ Machine Learning algorithms implementation for agricultural monitoring.
 
 import numpy as np
 import pandas as pd
-from typing import Dict, Tuple, Any
+from typing import Dict, Tuple
 from sklearn.ensemble import RandomForestClassifier, IsolationForest
 from sklearn.svm import SVC
 from sklearn.preprocessing import StandardScaler, LabelEncoder
@@ -124,7 +124,6 @@ class AgriculturalStressDetector:
             
             # Evaluate on validation set
             y_pred = self.model.predict(X_val_scaled)
-            y_pred_proba = self.model.predict_proba(X_val_scaled)
             
             # Calculate metrics
             metrics = {
@@ -321,7 +320,6 @@ class CropClassificationModel:
             
             # Evaluate on validation set
             y_pred = self.model.predict(X_val_scaled)
-            y_pred_proba = self.model.predict_proba(X_val_scaled)
             
             # Calculate metrics
             metrics = {
@@ -502,70 +500,3 @@ class AnomalyDetectionModel:
         self.is_trained = True
         
         logger.info(f"Anomaly detection model loaded from {filepath}")
-
-
-class ModelEnsemble:
-    """
-    Ensemble model combining multiple algorithms for robust predictions.
-    """
-    
-    def __init__(self):
-        self.models = {}
-        self.weights = {}
-        self.is_trained = False
-    
-    def add_model(self, name: str, model: Any, weight: float = 1.0):
-        """Add a model to the ensemble."""
-        self.models[name] = model
-        self.weights[name] = weight
-    
-    def train(self, X: np.ndarray, y: np.ndarray) -> Dict[str, float]:
-        """Train all models in the ensemble."""
-        try:
-            ensemble_metrics = {}
-            
-            for name, model in self.models.items():
-                if hasattr(model, 'train'):
-                    metrics = model.train(X, y)
-                    ensemble_metrics[name] = metrics
-                    logger.info(f"Model {name} trained with accuracy: {metrics.get('accuracy', 'N/A')}")
-            
-            self.is_trained = True
-            return ensemble_metrics
-            
-        except Exception as e:
-            logger.error(f"Error training ensemble: {str(e)}")
-            raise
-    
-    def predict(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """Make ensemble predictions."""
-        if not self.is_trained:
-            raise ValueError("Ensemble must be trained before making predictions")
-        
-        predictions_list = []
-        probabilities_list = []
-        
-        for name, model in self.models.items():
-            if hasattr(model, 'predict'):
-                pred, prob = model.predict(X)
-                predictions_list.append(pred)
-                probabilities_list.append(prob)
-        
-        # Simple voting for predictions
-        if predictions_list:
-            # For classification, use majority voting
-            predictions_array = np.array(predictions_list)
-            ensemble_predictions = []
-            
-            for i in range(predictions_array.shape[1]):
-                unique, counts = np.unique(predictions_array[:, i], return_counts=True)
-                ensemble_predictions.append(unique[np.argmax(counts)])
-            
-            ensemble_predictions = np.array(ensemble_predictions)
-            
-            # Average probabilities
-            ensemble_probabilities = np.mean(probabilities_list, axis=0)
-            
-            return ensemble_predictions, ensemble_probabilities
-        
-        return np.array([]), np.array([])
